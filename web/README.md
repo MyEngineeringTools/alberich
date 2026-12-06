@@ -1,6 +1,6 @@
 # Alberich Web
 
-**Lokal: 1.0 (Revision 68)** · 14. November 2026 · nicht hochgeladen.
+**Lokal: 1.0 (Revision 69)** · 6. Dezember 2026 · nicht hochgeladen.
 
 Lokale Rotor-Verschlüsselung ohne Konto: historische M4-Simulation und eigenes experimentelles Modern V3. Statische Vanilla-ESM-App, kein Bundler und keine installierbaren Runtime-Dependencies.
 

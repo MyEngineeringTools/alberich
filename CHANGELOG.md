@@ -2,6 +2,15 @@
 
 This repository tracks the current product source; hosting and store deployments are separate. There is no separate GitHub 0.x line.
 
+## New logo — asset sync, 2026-12-06
+
+The gear emblem is replaced by the new rotor-front logo of the Android app
+(Revision 36): web favicon and touch icon, `og:image`, the repository icon,
+and the browser and Mail Companion icons (16/32/48/128 px). File names are
+unchanged. No code, cipher, format or version change: Web stays at Revision
+68, Browser companion `1.0.25`, Mail Companion `1.0.18`. Store listings of the
+companions keep the old icon until a new companion version is submitted.
+
 ## Web 1.0 (Revision 68) — source sync, 2026-11-14
 
 Web source synchronized from the workbench at Revision 68. A hand-typed ring

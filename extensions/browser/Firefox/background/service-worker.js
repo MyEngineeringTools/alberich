@@ -158,12 +158,7 @@ async function writeClipboard(text) {
   } catch (e) {
     console.warn('clipboard API', e);
   }
-  try {
-    await chrome.storage.session.set({ lastClipboardFallback: text });
-  } catch {
-    await chrome.storage.local.set({ lastClipboardFallback: text });
-  }
-  return { ok: false, error: 'clipboard-fallback' };
+  return { ok: false, error: 'clipboard' };
 }
 
 /**
@@ -178,33 +173,48 @@ async function setBadge(text, kind) {
     });
     setTimeout(() => {
       actionApi.setBadgeText({ text: '' });
-    }, 2500);
+    }, kind === 'ok' ? 2500 : 8000);
   } catch {
     /* ignore */
   }
+}
+
+/** Ergebnis eines Rechtsklicks für die Seitenleiste — ohne Text (Befund 2/3, 1.0.26). */
+const MENU_EVENT_KEY = 'alberichCompanion.menuEvent';
+
+/**
+ * @param {{ ok: boolean, msgKey?: string, error?: string }} ev
+ */
+async function reportMenu(ev) {
+  try {
+    await chrome.storage.session.set({ [MENU_EVENT_KEY]: { ...ev, at: Date.now() } });
+  } catch {
+    /* storage.session fehlt: nur das Badge */
+  }
+  await setBadge(ev.ok ? 'OK' : '!', ev.ok ? 'ok' : 'err');
 }
 
 async function onMenuClicked(info) {
   await loadLocale(storage);
   const selection = String(info.selectionText || '').trim();
   if (!selection) {
-    await setBadge('…', 'err');
+    await reportMenu({ ok: false, msgKey: 'menu.noSelection' });
     return;
   }
 
   if (info.menuItemId === MENU_COURIER_COPY) {
     const letters = lettersFromInput(selection);
     if (!letters) {
-      await setBadge('Err', 'err');
+      await reportMenu({ ok: false, msgKey: 'menu.notLetters' });
       return;
     }
     const clip = await writeClipboard(letters);
-    await setBadge(clip.ok ? 'OK' : 'Clip', clip.ok ? 'ok' : 'err');
+    await reportMenu(clip.ok ? { ok: true, msgKey: 'menu.courierCopied' } : { ok: false, msgKey: 'menu.clipFailed' });
     return;
   }
 
   if (await loadCourierOn(storage)) {
-    await setBadge('Kur?', 'err');
+    await reportMenu({ ok: false, msgKey: 'menu.courierOn' });
     return;
   }
 
@@ -212,7 +222,7 @@ async function onMenuClicked(info) {
   const book = keys.getTimebook();
   const config = book ? null : keys.getDayConfig();
   if (!book && !config) {
-    await setBadge('Key?', 'err');
+    await reportMenu({ ok: false, error: 'modern.noKey' });
     return;
   }
 
@@ -230,12 +240,7 @@ async function onMenuClicked(info) {
   }
 
   if (!result.ok) {
-    try {
-      await chrome.storage.session.set({ lastError: result.error, lastResult: null });
-    } catch {
-      /* ignore */
-    }
-    await setBadge('Err', 'err');
+    await reportMenu({ ok: false, error: result.error });
     return;
   }
 
@@ -245,17 +250,10 @@ async function onMenuClicked(info) {
       : result.plainText;
 
   const clip = await writeClipboard(out);
-  try {
-    await chrome.storage.session.set({
-      lastResult: out,
-      lastError: null,
-      lastAction: info.menuItemId === MENU_ENCRYPT ? 'encrypt' : 'decrypt',
-    });
-  } catch {
-    /* ignore */
-  }
-
-  await setBadge(clip.ok ? 'OK' : 'Clip', clip.ok ? 'ok' : 'err');
+  const encrypt = info.menuItemId === MENU_ENCRYPT;
+  await reportMenu(clip.ok
+    ? { ok: true, msgKey: encrypt ? 'menu.encryptOk' : 'menu.decryptOk' }
+    : { ok: false, msgKey: 'menu.clipFailed' });
 }
 
 if (menusApi?.onClicked) {

@@ -9,7 +9,7 @@
 /**
  * Alberich Mail Companion – Background
  *
- * Badge am Compose-Button: gültiger Tagesschlüssel geladen oder nicht.
+ * Badge am Compose-Button: eigene, aktuelle Tafel geladen oder nicht.
  * Keine Netzwerkzugriffe, keine Telemetrie.
  */
 
@@ -17,6 +17,8 @@ import {
   createBrowserStorage,
   createKeyManager,
 } from '../shared/key-manager.js';
+import { getLocale, loadLocale, t } from '../shared/i18n.js';
+import { monthLabel, simpleSheetStatus } from '../shared/ui-level.js';
 
 const storage = createBrowserStorage();
 const keys = createKeyManager(storage);
@@ -27,14 +29,22 @@ const api = globalThis.browser ?? globalThis.chrome;
  * Badge / Tooltip an Compose- und Haupt-Action anpassen.
  */
 async function refreshKeyBadge() {
+  await loadLocale(storage);
   await keys.load();
   const st = keys.getStatusSummary();
-  const loaded = !!st.loaded;
+  // Nur eine eigene, aktuelle Tafel ist „OK“; Demo-Tafel und anderer Monat warnen.
+  const status = simpleSheetStatus(st);
+  const loaded = status === 'ok';
   const text = loaded ? 'OK' : '!';
   const color = loaded ? '#0d9488' : '#d97706';
-  const title = loaded
-    ? st.text
-    : 'Alberich — keine Tafel (JSON laden)';
+  let title = st.text;
+  if (status === 'none') title = t('badge.noSheet');
+  else if (status === 'demo') title = `Alberich — ${t('simple.status.demo')}`;
+  else if (status === 'otherMonth') {
+    title = `Alberich — ${t('simple.status.otherMonth', {
+      month: monthLabel(st.year, st.month, getLocale()),
+    })}`;
+  }
 
   const badge = { text, color };
 

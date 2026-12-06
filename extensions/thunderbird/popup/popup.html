@@ -8,10 +8,10 @@
     <title>Alberich Mail Companion</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
-  <body class="panel-body simple">
+  <body class="panel-body simple" data-level="simple">
     <header class="header">
       <div class="brand">
-        <span class="logo" aria-hidden="true">A</span>
+        <img class="logo-img" src="../icons/icon-32.png" width="32" height="32" alt="" aria-hidden="true" />
         <div>
           <h1>Alberich</h1>
           <p class="tagline" id="tagline" data-i18n="ui.tagline">Alberich Mail Companion</p>
@@ -28,20 +28,45 @@
             type="button"
             class="btn-info"
             id="btnInfo"
-            data-i18n="ui.info"
-            data-i18n-title="ui.infoTitle"
-            title="Kurzhilfe"
+            data-i18n="ui.help"
+            data-i18n-title="ui.helpTitle"
+            title="Kurzanleitung"
             aria-expanded="false"
           >
-            Info
+            Hilfe
+          </button>
+        </div>
+        <div class="header-top-row">
+          <button
+            type="button"
+            class="level-switch"
+            id="btnUiLevel"
+            role="switch"
+            aria-checked="false"
+            data-i18n-title="level.title"
+            title="Ansicht: Einfach oder Profi"
+          >
+            <span class="level-label level-simple" data-i18n="level.simple">Einfach</span>
+            <span class="level-track" aria-hidden="true"><span class="level-knob"></span></span>
+            <span class="level-label level-pro" data-i18n="level.pro">Profi</span>
           </button>
         </div>
       </div>
     </header>
 
     <div class="info-panel" id="infoPanel" hidden>
-      <h2 data-i18n="ui.infoHeading">Kurzhilfe</h2>
-      <ul>
+      <h2 data-i18n="ui.help">Hilfe</h2>
+      <ol class="simple-help simple-only">
+        <li data-i18n="simple.help.1"></li>
+        <li data-i18n="simple.help.2"></li>
+        <li data-i18n="simple.help.3"></li>
+      </ol>
+      <p class="info-more simple-only">
+        <a id="linkManual" href="https://alberich.pro/manual/de/" target="_blank" rel="noopener noreferrer" data-i18n="simple.help.manual">Handbuch</a>
+        ·
+        <a href="https://alberich.pro/?codebook" target="_blank" rel="noopener noreferrer" data-i18n="simple.help.create">Schlüsseltafel erstellen</a>
+      </p>
+      <ul class="pro-only">
         <li>
           <strong data-i18n="ui.info.sheet.label">Tafel:</strong>
           <span data-i18n="ui.info.sheet.body"> JSON oder .alb3cb2 laden.</span>
@@ -69,12 +94,12 @@
           <span data-i18n="ui.info.local.body"> Kein Upload, keine Telemetrie.</span>
         </li>
       </ul>
-      <p class="info-more">
+      <p class="info-more pro-only">
         <a href="https://alberich.pro/?codebook" target="_blank" rel="noopener noreferrer">Schlüsseltafel</a>
         ·
         <a href="https://alberich.pro/" target="_blank" rel="noopener noreferrer">alberich.pro</a>
       </p>
-      <div class="info-demo">
+      <div class="info-demo pro-only">
         <p><strong data-i18n="ui.demoHeading">Demo-Tafel</strong></p>
         <p class="demo-warn" data-i18n="ui.demoWarn">
           Nur zum Ausprobieren — nicht für echte Nachrichten.
@@ -106,7 +131,9 @@
       </div>
     </div>
 
-    <div class="courier-bar">
+    <p class="toast level-announce" id="levelAnnounce" hidden></p>
+
+    <div class="courier-bar pro-only">
       <div class="section-title" data-i18n="courier.roleLabel">Kurier</div>
       <div class="role-bar courier-toggle" role="group" aria-label="Kurier">
         <button type="button" class="role-btn active" id="btnCourierOff" data-i18n="courier.off">
@@ -119,28 +146,41 @@
       <p class="courier-hint" id="courierHint" hidden data-i18n="courier.hintOn"></p>
     </div>
 
-    <div class="courier-confirm" id="courierConfirm" hidden>
+    <div class="courier-confirm pro-only" id="courierConfirm" hidden>
       <p class="courier-confirm-text" id="courierConfirmText"></p>
       <div class="courier-confirm-actions">
         <button type="button" class="btn btn-primary" id="btnCourierConfirmYes" data-i18n="courier.confirmYes">
           Ja
         </button>
         <button type="button" class="btn btn-secondary" id="btnCourierConfirmNo" data-i18n="courier.confirmNo">
-          Abbrechen
+          Nein
         </button>
       </div>
     </div>
 
     <div id="machineWorkspace">
-    <p class="howto">
+    <p class="howto pro-only">
       <span data-i18n="ui.howto.body"
         >Schreiben: ver-/entschlüsseln. Empfangene Mail: Entschlüsseln → Klartext-Tab.</span
       >
     </p>
 
-    <p class="compose-status empty" id="composeStatus">—</p>
+    <p class="compose-status empty pro-only" id="composeStatus">—</p>
 
-    <section class="card key-card">
+    <section class="card simple-status simple-only" id="simpleStatus" data-status="none">
+      <div class="simple-status-icon" aria-hidden="true"></div>
+      <div class="simple-status-body">
+        <p class="simple-status-title" id="simpleStatusTitle"></p>
+        <p class="simple-status-detail" id="simpleStatusDetail"></p>
+        <p class="simple-check" id="simpleCheck" hidden>
+          <span id="simpleCheckWord"></span>
+          <span class="simple-check-hint" data-i18n="simple.checkHint"></span>
+        </p>
+        <button type="button" class="btn btn-secondary" id="btnSimpleSheet">Schlüsseltafel laden</button>
+      </div>
+    </section>
+
+    <section class="card key-card pro-only">
       <div class="status empty" id="keyStatus" data-i18n="ui.noSheet">Keine Tafel — bitte JSON laden</div>
       <div class="tafelwort-line" id="tafelwortLine" hidden></div>
       <div class="hardened-live" id="hardenedLive" hidden></div>
@@ -199,7 +239,7 @@
         Entschlüsseln
       </button>
 
-      <div class="last-op" id="lastOp" hidden>
+      <div class="last-op pro-only" id="lastOp" hidden>
         <div class="session-row">
           <span class="session-label" data-i18n="ui.stamp">Stempel</span>
           <span class="session-value mono" id="sessionStamp">ALBV</span>
@@ -225,12 +265,13 @@
         </p>
       </div>
 
+      <p class="simple-where simple-only" id="simpleWhere"></p>
       <p class="hint" id="hint" hidden></p>
       <p class="toast" id="toast" hidden></p>
     </section>
     </div>
 
-    <section class="card courier-card" id="courierBridge" hidden>
+    <section class="card courier-card pro-only" id="courierBridge" hidden>
       <div class="feature-title" data-i18n="courier.bridgeTitle">Kurier-Brücke</div>
       <p class="muted" data-i18n="courier.bridgeBody"></p>
       <p class="courier-sheet-warn" id="courierSheetWarn" hidden data-i18n="courier.sheetWarn"></p>

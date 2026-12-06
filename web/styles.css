@@ -2129,3 +2129,210 @@ a { color: var(--amber-400); }
     font-size: 7pt;
   }
 }
+/* ── Einfach | Profi (Revision 69) ───────────────────────────────── */
+body[data-level="simple"] .pro-only { display: none !important; }
+body:not([data-level="simple"]) .simple-only { display: none !important; }
+
+.level-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--slate-600);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--slate-400);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  margin-right: 4px;
+}
+
+.level-switch:hover { border-color: var(--amber-500); }
+.level-switch:focus-visible { outline: 2px solid var(--amber-400); outline-offset: 2px; }
+
+.level-track {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--slate-700);
+  transition: background 0.15s ease;
+}
+
+.level-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--amber-400);
+  transition: transform 0.15s ease;
+}
+
+.level-switch[aria-checked="true"] .level-knob { transform: translateX(16px); }
+.level-switch[aria-checked="true"] .level-track { background: rgba(251, 191, 36, 0.35); }
+.level-switch[aria-checked="false"] .level-label-simple,
+.level-switch[aria-checked="true"] .level-label-pro { color: var(--amber-400); }
+
+@media (prefers-reduced-motion: reduce) {
+  .level-track, .level-knob { transition: none; }
+}
+
+.simple-key-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.10);
+}
+
+.simple-key-status[data-status="sheet"] {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.simple-key-status[data-status="demo"] {
+  border-color: rgba(252, 165, 165, 0.6);
+  background: rgba(252, 165, 165, 0.10);
+}
+
+.simple-key-status-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 280px;
+}
+
+.simple-key-status-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 700;
+  background: var(--amber-400);
+  color: var(--slate-950);
+}
+
+.simple-key-status[data-status="sheet"] .simple-key-status-icon { background: #4ade80; }
+.simple-key-status[data-status="demo"] .simple-key-status-icon { background: #fca5a5; }
+
+.simple-key-status-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.simple-key-status-detail {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--slate-400);
+}
+
+.simple-key-status-detail:empty { display: none; }
+
+.simple-key-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.simple-howto {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--slate-700);
+  background: rgba(15, 23, 42, 0.5);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.simple-howto-title {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: var(--amber-400);
+}
+
+.simple-howto p { margin: 0 0 8px; }
+.simple-howto p:last-child { margin-bottom: 0; }
+.simple-howto a { color: var(--amber-400); }
+
+.codebook-share-hint {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* Einfach: Kontaktgruppe nur zeigen, wenn es mehrere gibt */
+/* Einfach: Kontaktgruppe immer sichtbar; Tafel entfernen / Gruppe löschen nur in Profi */
+.simple-network-hint { margin: 0 0 8px; font-size: 0.82rem; line-height: 1.4; }
+
+.simple-key-status-group {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--amber-400);
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--slate-400);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-btn:hover, .link-btn:focus-visible { color: var(--amber-400); }
+
+.simple-target-group {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  color: var(--amber-400);
+}
+.simple-target-group:empty { display: none; }
+
+/* Einfach erzeugt nur gehärtete Tafeln; die gibt es nicht als Standbild-QR */
+body[data-level="simple"] #btnImportCodebookQr { display: none !important; }
+
+.simple-key-status-actions .btn {
+  width: auto;
+  margin-top: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+}
+
+.codebook-share-hint { margin: 0 0 8px; }
+
+@media (max-width: 640px) {
+  .level-switch { padding: 4px 9px; }
+  .simple-key-status-actions { width: 100%; }
+  .simple-key-status-actions .btn { flex: 1 1 auto; }
+}
+
+/* Einfach: Schlüsselgültigkeit fest auf 4 Stunden (Klasse bleibt wegen w10b-Layouttest unverändert) */
+body[data-level="simple"] #codebookProfileBlock { display: none !important; }
+
+/* Einfach: Richtungsleiste ohne Trennlinie (darüber steht nichts mehr) */
+body[data-level="simple"] .traffic-bar {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+body[data-level="simple"] .mode-system:not(:has(> :not(.pro-only):not([hidden]))) { margin-bottom: 0; }
+
+.simple-wipe { margin-top: 16px; }
+.simple-wipe .btn { width: 100%; }

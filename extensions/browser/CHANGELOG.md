@@ -1,5 +1,21 @@
 # Changelog – Alberich Companion (Chrome / Edge / Firefox)
 
+## 1.0.26
+
+- **Ansicht „Einfach | Profi“** wie Web-Revision 69 und Mail Companion 1.0.19. Regler oben in der Seitenleiste, gespeichert als `alberichCompanion.uiLevel`. Erstinstallation → Einfach; vorhandene Tafel oder Kurier ohne Wahl → Profi mit einmaligem Hinweis.
+- Einfach: Statuszeile (grün/gelb/rot) mit Countdown und Prüfwort, „Schlüsseltafel laden“ (ein Knopf für `.alb3cb2` und JSON, Erkennung am Inhalt), „Entfernen“, ein Textfeld mit „Verschlüsseln“ / „Entschlüsseln“, Beschriftung nach Inhalt, Alltagstexte bei Fehlern, Hilfe in vier Schritten. Kurier, Tag-Auswahl, Rollen, Sitzungsblock, Demo-Tafel nur in Profi. Wechsel nach Einfach schaltet den Kurier aus; Tagesschlüssel folgt dem heutigen Tag.
+- **Rechtsklick:** Fehler nicht mehr als „Err“/„Key?“/„Kur?“, sondern Badge „!“ und Meldung im Klartext in der Seitenleiste (Ereignis ohne Text in `storage.session`). Ergebnistext wird nicht mehr in `storage.session` abgelegt (`lastResult`); Firefox legt bei gescheiterter Zwischenablage nichts mehr ab (`lastClipboardFallback`, notfalls `storage.local`).
+- **Prüfwort gehärteter Tafeln wie im Web:** `XXXX-XXXX-XXXX`.
+- Kern an Web 69 angeglichen: Eingabegrenzen (`shared/crypto/limits.js`, `modern-v3.js`), `cipher-engine.js`. Nachrichtenformat unverändert, Rundtest Web ↔ Browser grün.
+- Fehlertexte für beschädigte Tafeln und Geheimtexte (vorher interne Namen wie `limits.cipher`, `timebook.err.month`). Der Selbsttest prüft alle Text-Schlüssel aus HTML und JS.
+- Altes, nirgends verknüpftes `popup/` (Chrome/Edge) und `shared/messages-de.js` entfernt; `pack-zips.sh` verweigert Reste.
+- „Info“ → „Hilfe“. Neues Logo im Kopf. Toolbar-Titel DE/EN über `_locales` (`actionTitle`). Manifest-Beschreibung neu. Überzähliges „>“ im Info-Text entfernt.
+- Neu: `shared/ui-level.js`, `shared/tests/ui-level-selftest.mjs` (nicht im ZIP).
+
+Chrome, Edge, Firefox.
+
+Folgt der veröffentlichten **1.0.25**.
+
 ## 1.0.25
 
 - V3 gehärtet: Import `.alb3cb2`, Slot folgt der Alberich-Schlüsselzeit (UTC+1), Pin vor Uhr

@@ -2,6 +2,10 @@
 
 This repository tracks the current product source; hosting and store deployments are separate. There is no separate GitHub 0.x line.
 
+## Web Revision 69, browser 1.0.26 and Mail Companion 1.0.19 — 2026-12-06
+
+All three products now offer Simple and Pro views. New users start in Simple. Existing users retain the Pro controls. Web supports up to ten contact groups. The companions align input limits and key-sheet verification words with Web.
+
 ## New logo — asset sync, 2026-12-06
 
 The gear emblem is replaced by the new rotor-front logo of the Android app

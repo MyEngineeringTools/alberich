@@ -727,3 +727,214 @@ textarea.cipher-mode {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+body[data-level='simple'] .pro-only {
+  display: none !important;
+}
+
+body:not([data-level='simple']) .simple-only {
+  display: none !important;
+}
+
+.logo-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.level-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--slate-600);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.6);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--slate-400);
+}
+
+.level-switch:hover {
+  border-color: var(--slate-400);
+}
+
+.level-track {
+  position: relative;
+  width: 22px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--slate-700);
+}
+
+.level-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-400);
+  transition: left 0.15s ease;
+}
+
+.level-switch[aria-checked='true'] .level-knob {
+  left: 12px;
+}
+
+.level-switch[aria-checked='false'] .level-simple,
+.level-switch[aria-checked='true'] .level-pro {
+  color: var(--amber-400);
+}
+
+.level-announce {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  background: rgba(20, 184, 166, 0.1);
+}
+
+.simple-status {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.simple-status[data-status='ok'] {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.simple-status[data-status='otherMonth'] {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.simple-status[data-status='none'],
+.simple-status[data-status='demo'] {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.simple-status-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.simple-status[data-status='ok'] .simple-status-icon {
+  background: #22c55e;
+}
+
+.simple-status[data-status='ok'] .simple-status-icon::after {
+  content: '✓';
+}
+
+.simple-status[data-status='otherMonth'] .simple-status-icon {
+  background: var(--amber-400);
+}
+
+.simple-status[data-status='none'] .simple-status-icon,
+.simple-status[data-status='demo'] .simple-status-icon {
+  background: #f87171;
+}
+
+.simple-status[data-status='otherMonth'] .simple-status-icon::after,
+.simple-status[data-status='none'] .simple-status-icon::after,
+.simple-status[data-status='demo'] .simple-status-icon::after {
+  content: '!';
+}
+
+.simple-status-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.simple-status-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.simple-status-detail {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: var(--slate-300);
+}
+
+.simple-check {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber-400);
+}
+
+.simple-check #simpleCheckWord {
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.simple-check-hint {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--slate-400);
+}
+
+.simple-status .btn {
+  margin-top: 8px;
+}
+
+.simple-where {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--slate-400);
+}
+
+.simple-help {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.simple-help li {
+  margin-bottom: 4px;
+}
+
+.simple-sheet-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.simple-sheet-row .btn-ghost {
+  margin-top: 8px;
+}
+
+.menu-notice {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.08);
+  cursor: pointer;
+}
+
+.menu-notice.ok {
+  color: var(--slate-300);
+  border-color: rgba(20, 184, 166, 0.35);
+  background: rgba(20, 184, 166, 0.1);
+}

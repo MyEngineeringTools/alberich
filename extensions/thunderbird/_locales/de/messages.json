@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Modern-Modus lokal. JSON (Tagesschlüssel) und V3 gehärtet (.alb3cb2). Optional Kurier: nur Geheimtext-QR.",
+    "message": "Mails lokal ver- und entschlüsseln (Modern V3). Ansicht Einfach oder Profi. Schlüsseltafel als Datei. Optional Kurier per QR.",
     "description": "Store description"
   },
   "actionTitle": {

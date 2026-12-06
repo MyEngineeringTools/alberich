@@ -79,7 +79,16 @@ import {
   clearAllNetworkSheets,
   sanitizeNetworkName,
 } from './networks.js';
-import { getLocale, initI18n, localizeError, setLocale, t } from './i18n/index.js?v=20';
+import { getLocale, initI18n, localizeError, setLocale, t } from './i18n/index.js?v=21';
+import {
+  UI_LEVEL,
+  errorKeyForLevel,
+  isSameMachineKey,
+  parseUiLevel,
+  resolveInitialUiLevel,
+  simpleKeyStatus,
+  uiLevelFromSearch,
+} from './ui-level.js?v=69';
 import {
   getModeProfileId,
   isModern,
@@ -166,7 +175,7 @@ let slotTickTimer = 0;
 let lastRotorDisplaySlotId = '';
 
 const STORAGE_KEY = 'alberich-web-settings-v1';
-const VERSION = '1.0 (Revision 68)';
+const VERSION = '1.0 (Revision 69)';
 /** Replaced by scripts/release.sh in the packaged web zip. */
 const BUILD_COMMIT = 'unpublished';
 const PROTOCOL_LABEL = 'Modern V3';
@@ -340,6 +349,7 @@ function init() {
     },
   });
   cacheElements();
+  const levelAnnounce = initUiLevel();
   bindEvents();
   fillCodebookGenerateSelects();
   syncCodebookEndwalzePolicyUi();
@@ -347,10 +357,12 @@ function init() {
   renderAll();
   maybeApplyTodaysCodebookDay();
   applyCodebookDeepLink();
+  if (levelAnnounce) showToast(t('level.announce'), 6000);
   if (slotTickTimer) clearInterval(slotTickTimer);
   slotTickTimer = setInterval(() => {
     renderTimebookNow();
     renderHardenedLiveBadge();
+    renderSimpleKeyStatus();
     refreshTimebookRotorView();
     syncTagDerTafelToActiveKey();
     refreshTodayButton();
@@ -366,6 +378,9 @@ function cacheElements() {
     'reflectorLabel', 'keyCodeDisplay', 'livePosition', 'editableHint', 'rotorNotchHint',
     'rotorGrid', 'plugboardPairs', 'plugboardCount',
     'rotorSection', 'setupModal', 'guideModal', 'infoModal',
+    'btnUiLevel', 'simpleKeyStatus', 'simpleKeyStatusIcon', 'simpleKeyStatusTitle', 'simpleKeyStatusDetail',
+    'btnSimpleCreateSheet', 'btnSimpleLoadSheet', 'btnSimpleManageSheet', 'simpleKeyStatusGroup',
+    'outputFieldLabel', 'networksSection', 'codebookImportTitle',
     'duplicateRotorHint', 'keyExport', 'toast',
     'messageKeyBar', 'messageKeyInput', 'btnRandomMessageKey',
     'modeSystem', 'modeStatus', 'modeStatusValue',
@@ -439,6 +454,14 @@ function bindEvents() {
   });
 
   document.getElementById('btnGuide').addEventListener('click', () => openModal('guideModal'));
+  els.btnUiLevel?.addEventListener('click', () => {
+    setUiLevel(uiLevel === UI_LEVEL.SIMPLE ? UI_LEVEL.PRO : UI_LEVEL.SIMPLE);
+  });
+  document.getElementById('btnSettings')?.addEventListener('click', openSetupIfAllowed);
+  els.btnSimpleCreateSheet?.addEventListener('click', () => openSimpleSheetDialog('create'));
+  els.btnSimpleLoadSheet?.addEventListener('click', () => openSimpleSheetDialog('load'));
+  els.btnSimpleManageSheet?.addEventListener('click', () => openSimpleSheetDialog());
+  document.getElementById('btnSimpleSwitchGroup')?.addEventListener('click', () => openSimpleSheetDialog('group'));
   document.getElementById('btnInfo').addEventListener('click', () => openModal('infoModal'));
   document.getElementById('btnClearInput').addEventListener('click', () => clearInput());
   document.getElementById('btnCopyInput').addEventListener('click', () => copyText(state.plaintext, t('toast.inputCopied')));
@@ -563,6 +586,7 @@ function bindEvents() {
   els.btnNetworkRename?.addEventListener('click', onNetworkRename);
   els.btnNetworkClearSheet?.addEventListener('click', onNetworkClearSheet);
   els.btnNetworkWipeAll?.addEventListener('click', onNetworkWipeAllSheets);
+  document.getElementById('btnSimpleWipeAll')?.addEventListener('click', onNetworkWipeAllSheets);
   els.btnNetworkDelete?.addEventListener('click', onNetworkDelete);
   els.networksList?.addEventListener('click', onNetworksListClick);
   els.btnShowSheet?.addEventListener('click', onShowSheet);
@@ -947,7 +971,9 @@ async function onGenerateCodebook() {
   }
   const year = Number(els.codebookGenYear?.value);
   const month = Number(els.codebookGenMonth?.value);
-  const hardened = isModern(state.mainMode) && codebookKind === 'hardened';
+  // Einfach: feste Vorgaben (V3 gehärtet, 4 Stunden, freie Endwalze)
+  const simple = isSimpleLevel() && isModern(state.mainMode);
+  const hardened = simple || (isModern(state.mainMode) && codebookKind === 'hardened');
   const btn = els.btnGenerateCodebook;
   const status = els.codebookGenerateStatus;
   if (btn) btn.disabled = true;
@@ -957,7 +983,8 @@ async function onGenerateCodebook() {
   }
   try {
     if (hardened) {
-      const { timebook } = await generateTimebook(year, month, selectedTimeProfile(), {
+      const profile = simple ? TIME_PROFILE.HOURS_4 : selectedTimeProfile();
+      const { timebook } = await generateTimebook(year, month, profile, {
         networkContext: 'ALB',
       });
       timebook.generatedAt = new Date().toISOString();
@@ -1138,12 +1165,15 @@ function activateNetwork(id) {
   if (exact.sheet && state.keySource === 'codebook') {
     applyCodebookDay(day, { notify: false, skipSave: true });
   }
+  if (isSimpleLevel()) enforceSimpleState();
 
   saveState();
   followSheetKind(state.codebookSheet);
   renderAll();
   renderSetupForm();
-  showActionFeedback(t('toast.networkActivated', { network: displayNetworkName(exact) }));
+  showActionFeedback(t(isSimpleLevel() ? 'simple.toast.networkActivated' : 'toast.networkActivated', {
+    network: displayNetworkName(exact),
+  }));
 }
 
 /** Umschalter V3 gehärtet / Tagesschlüssel folgt der Tafel des angeklickten Netzes. */
@@ -1194,18 +1224,21 @@ function syncTagDerTafelToActiveKey() {
 
 /** @param {import('./networks.js').Network} net */
 function displayNetworkName(net) {
-  if (!net) return t('network.defaultName');
-  if (net.name === DEFAULT_NETWORK_NAME) return t('network.defaultName');
+  const fallback = isSimpleLevel() ? t('simple.network.defaultName') : t('network.defaultName');
+  if (!net) return fallback;
+  if (net.name === DEFAULT_NETWORK_NAME) return fallback;
   return net.name;
 }
 
 function onNetworkAdd() {
   if (!canAddNetwork(state.networks)) {
-    showToast(t('toast.networkMax', { max: String(MAX_NETWORKS) }));
+    showToast(t(isSimpleLevel() ? 'simple.toast.networkMax' : 'toast.networkMax', { max: String(MAX_NETWORKS) }));
     return;
   }
-  const suggested = t('network.defaultName');
-  const raw = window.prompt(t('network.namePrompt'), suggested);
+  const suggested = isSimpleLevel()
+    ? t('simple.network.suggestName', { n: String(state.networks.length + 1) })
+    : t('network.defaultName');
+  const raw = window.prompt(t(isSimpleLevel() ? 'simple.network.namePrompt' : 'network.namePrompt'), suggested);
   if (raw === null) return;
   const name = sanitizeNetworkName(raw);
   if (!name) {
@@ -1226,10 +1259,11 @@ function onNetworkAdd() {
   invalidateModernSessionKey();
   messageReceive = false;
   lastHeaderGroup = '';
+  if (isSimpleLevel()) enforceSimpleState();
   saveState();
   renderAll();
   renderSetupForm();
-  showToast(t('toast.networkAdded', { network: name }));
+  showToast(t(isSimpleLevel() ? 'simple.toast.networkAdded' : 'toast.networkAdded', { network: name }));
 }
 
 function onNetworkRename() {
@@ -1251,7 +1285,8 @@ function onNetworkRename() {
   state = { ...state, networks: next };
   saveState();
   renderCodebookUi();
-  showToast(t('toast.networkRenamed', { network: name }));
+  renderSimpleKeyStatus();
+  showToast(t(isSimpleLevel() ? 'simple.toast.networkRenamed' : 'toast.networkRenamed', { network: name }));
 }
 
 function hasAnyStoredSheet() {
@@ -1859,12 +1894,15 @@ function updateShareButtonsEnabled() {
     els.btnExportCodebookJson.textContent = hardened
       ? t('share.exportBinary')
       : t('share.exportJson');
+    if (hasSheet) {
+      els.btnExportCodebookJson.title = t(hardened ? 'share.exportFileTitleBinary' : 'share.exportFileTitleJson');
+    }
   }
   setButtonUnavailable(els.btnImportCodebook, false, '');
   if (els.btnImportCodebook) {
-    els.btnImportCodebook.textContent = hardened
-      ? t('codebook.importBinary')
-      : t('codebook.importFile');
+    els.btnImportCodebook.textContent = isSimpleLevel()
+      ? t('simple.sheet.loadFile')
+      : (hardened ? t('codebook.importBinary') : t('codebook.importFile'));
   }
   setButtonUnavailable(
     els.btnImportCodebookQr,
@@ -3324,7 +3362,7 @@ function updateSetting(patch, reprocess = true) {
  * Hauptmodus Traditionell | Modern.
  * keyMode bleibt beim Wechsel erhalten (Rückkehr zu Traditionell · …).
  */
-function setMainMode(mode) {
+function setMainMode(mode, { quiet = false } = {}) {
   if (mode !== MAIN_MODE.TRADITIONAL && mode !== MAIN_MODE.MODERN) return;
   if (state.mainMode === mode) return;
 
@@ -3360,6 +3398,7 @@ function setMainMode(mode) {
   resetMachineFromPanel();
   renderAll();
   syncCodebookEndwalzePolicyUi();
+  if (quiet) return;
   showActionFeedback(
     mode === MAIN_MODE.MODERN ? t('toast.modeModern') : t('toast.modeTraditional'),
   );
@@ -3420,7 +3459,7 @@ async function setInputRole(role) {
     await liveEncrypt(formatGroupedOutput(cipherToSelfTest));
     renderAll();
     if (lastModernCryptoError) {
-      showActionFeedback(t(lastModernCryptoError, {
+      showActionFeedback(t(errorKeyForLevel(lastModernCryptoError, uiLevel), {
         count: String(lastModernPlugCount),
         min: String(MIN_STECKER_PAIRS),
       }));
@@ -3636,6 +3675,10 @@ function applyCodebookDeepLink() {
   normalizeCodebookDeepLinkUrl();
   if (state.courierOn) {
     showToast(t('toast.courierNoKeys'));
+    return;
+  }
+  if (isSimpleLevel()) {
+    openSimpleSheetDialog();
     return;
   }
   setKeySource('codebook');
@@ -4036,7 +4079,7 @@ async function ingestCiphertext(raw) {
     renderTextFields();
     renderAll();
     if (lastModernCryptoError) {
-      showActionFeedback(t(lastModernCryptoError, {
+      showActionFeedback(t(errorKeyForLevel(lastModernCryptoError, uiLevel), {
         count: String(lastModernPlugCount),
         min: String(MIN_STECKER_PAIRS),
       }));
@@ -4247,10 +4290,12 @@ function renderTextFields() {
       els.outputCount.textContent = `${state.ciphertext.length}/${state.ciphertext.length}`;
     } else {
       const base26Len = utf8ToBase26(state.plaintext).length;
-      els.inputCount.textContent = t('charset.countModern', {
-        chars: String(state.plaintext.length),
-        b26: String(base26Len),
-      });
+      els.inputCount.textContent = isSimpleLevel()
+        ? t('simple.count', { chars: String(state.plaintext.length) })
+        : t('charset.countModern', {
+          chars: String(state.plaintext.length),
+          b26: String(base26Len),
+        });
       const outLetters = extractLetters(state.ciphertext);
       els.outputCount.textContent = `${outLetters.length}/${state.ciphertext.length}`;
     }
@@ -4511,6 +4556,9 @@ function renderMessageKeyUi() {
 
   if (els.btnRolePlain) els.btnRolePlain.classList.toggle('active', showDirection && !isCipher);
   if (els.btnRoleCipher) els.btnRoleCipher.classList.toggle('active', showDirection && isCipher);
+  const simple = isSimpleLevel() && modern;
+  if (els.btnRolePlain) els.btnRolePlain.textContent = simple ? t('simple.role.encrypt') : t('role.plain');
+  if (els.btnRoleCipher) els.btnRoleCipher.textContent = simple ? t('simple.role.decrypt') : t('role.cipher');
 
   if (modern && els.modernSessionKeyDisplay) {
     els.modernSessionKeyDisplay.textContent = isValidFourKey(lastModernResolvedKey)
@@ -4557,7 +4605,11 @@ function renderMessageKeyUi() {
   }
 
   if (els.trafficHint) {
-    if (modern) {
+    if (simple) {
+      els.trafficHint.textContent = isCipher
+        ? t('simple.trafficHint.decrypt')
+        : t('simple.trafficHint.encrypt');
+    } else if (modern) {
       els.trafficHint.textContent = isCipher
         ? t('modern.trafficHint.cipher')
         : t('modern.trafficHint.plain');
@@ -4571,7 +4623,7 @@ function renderMessageKeyUi() {
   if (els.modernCryptoError) {
     if (modern && lastModernCryptoError) {
       els.modernCryptoError.hidden = false;
-      els.modernCryptoError.textContent = t(lastModernCryptoError, {
+      els.modernCryptoError.textContent = t(errorKeyForLevel(lastModernCryptoError, uiLevel), {
         count: String(lastModernPlugCount),
         min: String(MIN_STECKER_PAIRS),
       });
@@ -4590,7 +4642,18 @@ function renderMessageKeyUi() {
   }
 
   if (els.inputFieldLabel) {
-    els.inputFieldLabel.textContent = isCipher ? t('role.cipher') : t('field.input');
+    if (simple) {
+      els.inputFieldLabel.textContent = isCipher ? t('simple.field.inputCipher') : t('simple.field.inputPlain');
+    } else {
+      els.inputFieldLabel.textContent = isCipher ? t('role.cipher') : t('field.input');
+    }
+  }
+  if (els.outputFieldLabel) {
+    if (simple) {
+      els.outputFieldLabel.textContent = isCipher ? t('simple.field.outputPlain') : t('simple.field.outputCipher');
+    } else {
+      els.outputFieldLabel.textContent = t('field.output');
+    }
   }
 
   if (els.inputText) {
@@ -4599,6 +4662,10 @@ function renderMessageKeyUi() {
       els.inputText.placeholder = t('field.input.placeholderCipher');
     } else if (isCipher && isMessage && messageReceive) {
       els.inputText.placeholder = t('field.input.placeholderCipherBody');
+    } else if (simple) {
+      els.inputText.placeholder = isCipher
+        ? t('simple.field.placeholderCipher')
+        : t('simple.field.placeholderPlain');
     } else if (isCipher && modern) {
       els.inputText.placeholder = t('field.input.placeholderModernCipher');
     } else if (modern) {
@@ -4847,6 +4914,21 @@ function renderCodebookStatus(sheet) {
   }
   meta.textContent = metaText;
 
+  if (isSimpleLevel()) {
+    // Einfach: Monat, Prüfwort, Vergleichshinweis. Zeitfenster und Netz-Details stehen in Profi.
+    const check = document.createElement('div');
+    check.className = 'codebook-status-word';
+    check.append(t('simple.sheet.checkValue'), ' ');
+    const value = document.createElement('span');
+    value.className = 'mono';
+    value.textContent = isTimebook(sheet) ? shortFingerprint(sheet.codebookFingerprint) : tafelwort(sheet);
+    check.appendChild(value);
+    const simpleHint = document.createElement('div');
+    simpleHint.className = 'codebook-status-hint';
+    simpleHint.textContent = t('simple.sheet.checkHint');
+    el.append(monthLine, check, simpleHint);
+    return;
+  }
   el.append(monthLine, wordLine, hint, meta);
   if (isTimebook(sheet)) renderTimebookNow();
 }
@@ -4936,7 +5018,7 @@ function renderCodebookUi() {
   els.btnSourceManual?.classList.toggle('active', !isCodebook);
 
   if (els.codebookPanel) {
-    els.codebookPanel.hidden = !isCodebook;
+    els.codebookPanel.hidden = !isCodebook && !isSimpleLevel();
   }
   els.manualSetupGrid?.classList.toggle('setup-from-codebook', isCodebook && !!sheet);
 
@@ -5061,6 +5143,8 @@ function renderNetworksUi() {
     const hasSheet = !!(active?.sheet || state.codebookSheet);
     els.btnNetworkClearSheet.disabled = !hasSheet;
   }
+  const simpleWipe = document.getElementById('btnSimpleWipeAll');
+  if (simpleWipe) simpleWipe.disabled = !hasAnyStoredSheet();
   if (els.btnNetworkWipeAll) {
     els.btnNetworkWipeAll.disabled = !hasAnyStoredSheet();
   }
@@ -5200,12 +5284,208 @@ function renderSetupForm() {
   });
 }
 
+// ── Einfach | Profi (Revision 69) ───────────────────────────────────
+
+/** @type {'simple' | 'pro'} */
+let uiLevel = UI_LEVEL.PRO;
+
+function isSimpleLevel() {
+  return uiLevel === UI_LEVEL.SIMPLE;
+}
+
+/**
+ * Startebene setzen. Erstbesuch → Einfach, wiederkehrend ohne Wahl → Profi.
+ * @returns {boolean} true = einmaliger Hinweis auf den Regler
+ */
+function initUiLevel() {
+  let hasStored = false;
+  let stored = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    hasStored = !!raw;
+    if (raw) stored = JSON.parse(raw)?.uiLevel ?? null;
+  } catch {
+    /* privater Modus oder kaputte Einstellungen: wie Erstbesuch */
+  }
+  const resolved = resolveInitialUiLevel({
+    urlLevel: uiLevelFromSearch(window.location.search),
+    storedLevel: stored,
+    hasStoredSettings: hasStored,
+  });
+  uiLevel = resolved.level;
+  state = { ...state, uiLevel };
+  document.body.dataset.level = uiLevel;
+  if (isSimpleLevel()) enforceSimpleState();
+  saveState();
+  return resolved.announce;
+}
+
+/**
+ * Einfach = Modern V3 ohne Kurier, Schlüssel aus der Tafel, wenn eine passt.
+ * Ändert nur Oberflächenzustand; die Chiffre bleibt unberührt.
+ * @returns {boolean} true, wenn sich Modus, Kurier oder Schlüsselquelle geändert haben
+ */
+function enforceSimpleState() {
+  let changed = false;
+  if (state.courierOn) {
+    state = { ...state, courierOn: false, plaintext: '', ciphertext: '' };
+    courierLetters = '';
+    messageReceive = false;
+    changed = true;
+  }
+  if (!isModern(state.mainMode)) {
+    setMainMode(MAIN_MODE.MODERN, { quiet: true });
+    changed = true;
+  }
+  const sheet = state.codebookSheet;
+  const sheetUsable = !!sheet && isModernPermutationSheet(sheet);
+  if (sheetUsable && state.keySource !== 'codebook') {
+    state = { ...state, keySource: 'codebook', plaintext: '', ciphertext: '' };
+    messageReceive = false;
+    lastHeaderGroup = '';
+    invalidateModernSessionKey();
+    applyCodebookDay(state.codebookDay, { notify: false, skipSave: true });
+    changed = true;
+  } else if (!sheetUsable && state.keySource === 'codebook') {
+    // Ohne passende Tafel würde „codebook“ die Ausgabe sperren. Einfach fällt auf den öffentlichen
+    // Demo-Schlüssel zurück (nicht auf den Tagesschlüssel einer anderen Gruppe) und warnt sichtbar.
+    applyModeDefaultKey(MAIN_MODE.MODERN);
+    state = { ...state, plaintext: '', ciphertext: '' };
+    messageReceive = false;
+    lastHeaderGroup = '';
+    invalidateModernSessionKey();
+    changed = true;
+  }
+  if (changed) {
+    saveState();
+    resetMachineFromPanel();
+  }
+  if (state.keySource === 'codebook') maybeApplyTodaysCodebookDay();
+  return changed;
+}
+
+/** @param {'simple' | 'pro'} level */
+function setUiLevel(level) {
+  const next = parseUiLevel(level);
+  if (!next || next === uiLevel) return;
+  uiLevel = next;
+  state = { ...state, uiLevel: next };
+  document.body.dataset.level = next;
+  const changed = isSimpleLevel() ? enforceSimpleState() : false;
+  saveState();
+  renderAll();
+  if (isSimpleLevel()) {
+    showToast(t(changed ? 'level.toastSimpleChanged' : 'level.toastSimple'), changed ? 4000 : 2200);
+  } else {
+    showToast(t('level.toastPro'));
+  }
+}
+
+function renderLevelUi() {
+  document.body.dataset.level = uiLevel;
+  if (els.btnUiLevel) {
+    els.btnUiLevel.setAttribute('aria-checked', isSimpleLevel() ? 'false' : 'true');
+    els.btnUiLevel.setAttribute('aria-label', t('level.aria', {
+      level: isSimpleLevel() ? t('level.simple') : t('level.pro'),
+    }));
+  }
+  renderSimpleKeyStatus();
+}
+
+function renderSimpleKeyStatus() {
+  const box = els.simpleKeyStatus;
+  if (!box || !isSimpleLevel()) return;
+  const sheet = state.codebookSheet;
+  const alb = getAlberichDateTime();
+  let monthCurrent = !!sheet && Number(sheet.year) === alb.year && Number(sheet.month) === alb.month;
+  let slotClock = '';
+  if (sheet && isTimebook(sheet)) {
+    const resolved = resolveTimebookSlot(sheet, Date.now());
+    if (resolved.ok) {
+      slotClock = formatCountdownClock(slotEndUnixMs(resolved.meta) - Date.now());
+    } else {
+      monthCurrent = false;
+    }
+  }
+  const status = simpleKeyStatus({
+    keySource: state.keySource,
+    hasSheet: !!sheet,
+    sheetIsModern: !!sheet && isModernPermutationSheet(sheet),
+    sheetMonthCurrent: monthCurrent,
+    isDemoKey: isSameMachineKey(state, MODERN_DEFAULT_KEY),
+  });
+  box.dataset.status = status;
+  if (els.simpleKeyStatusIcon) els.simpleKeyStatusIcon.textContent = status === 'sheet' ? '✓' : '!';
+
+  const month = sheet ? (sheet.monthLabel || monthLabel(sheet.year, sheet.month, getLocale())) : '';
+  let title = '';
+  let detail = '';
+  if (status === 'sheet') {
+    title = t('simple.status.sheet', { month });
+    detail = slotClock ? t('simple.status.change', { clock: slotClock }) : '';
+  } else if (status === 'sheetOtherMonth') {
+    title = t('simple.status.otherMonth', { month });
+    detail = t('simple.status.otherMonthDetail');
+  } else if (status === 'demo') {
+    title = t('simple.status.demo');
+    detail = t('simple.status.demoDetail');
+  } else {
+    title = t('simple.status.private');
+    detail = t('simple.status.privateDetail');
+  }
+  const groupName = displayNetworkName(getActiveNetwork());
+  if (els.simpleKeyStatusGroup) {
+    els.simpleKeyStatusGroup.textContent = t('simple.status.groupLine', { name: groupName });
+  }
+  document.querySelectorAll('.simple-target-group').forEach((el) => {
+    el.textContent = t(
+      el.getAttribute('data-target-group') === 'load' ? 'simple.sheet.targetLoad' : 'simple.sheet.targetCreate',
+      { name: groupName },
+    );
+  });
+  if (els.simpleKeyStatusTitle) els.simpleKeyStatusTitle.textContent = title;
+  if (els.simpleKeyStatusDetail) els.simpleKeyStatusDetail.textContent = detail;
+  const ready = status === 'sheet';
+  if (els.btnSimpleCreateSheet) els.btnSimpleCreateSheet.hidden = ready;
+  if (els.btnSimpleLoadSheet) els.btnSimpleLoadSheet.hidden = ready;
+  if (els.btnSimpleManageSheet) els.btnSimpleManageSheet.hidden = !ready;
+}
+
+/**
+ * Tafel-Dialog in Einfach. Volle Textfelder werden nach Rückfrage geleert statt gesperrt.
+ * @param {'create' | 'load' | 'group'} [focus]
+ */
+function openSimpleSheetDialog(focus) {
+  if (state.courierOn) {
+    showToast(t('toast.courierNoKeys'));
+    return;
+  }
+  if (state.plaintext || state.ciphertext) {
+    if (!window.confirm(t('simple.sheet.confirmClear'))) return;
+    messageReceive = false;
+    lastHeaderGroup = '';
+    invalidateModernSessionKey();
+    clearInput({ notify: false });
+  }
+  alignEngineToBaseWhenEmpty();
+  renderSetupForm();
+  openModal('setupModal');
+  let target = null;
+  if (focus === 'load') target = els.codebookImportTitle;
+  else if (focus === 'create') target = els.btnGenerateCodebook;
+  else if (focus === 'group') target = els.networksSection;
+  if (target && typeof target.scrollIntoView === 'function') {
+    target.scrollIntoView({ block: 'center' });
+  }
+}
+
 /** @returns {string} */
 function getLocaleTag() {
   return getLocale() === 'de' ? 'de-DE' : 'en-GB';
 }
 
 function renderAll() {
+  renderLevelUi();
   renderTextFields();
   renderRotorSection();
   renderMessageKeyUi();

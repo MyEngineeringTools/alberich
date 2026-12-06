@@ -8,16 +8,35 @@
     <title>Alberich — Codebook laden</title>
     <link rel="stylesheet" href="import.css" />
   </head>
-  <body>
+  <body data-level="simple">
     <header>
-      <h1 data-i18n="import.title">Codebook laden</h1>
-      <p class="sub" data-i18n="import.sub">
+      <h1 class="pro-only" data-i18n="import.title">Schlüsseltafel laden</h1>
+      <p class="sub pro-only" data-i18n="import.sub">
         JSON (Tagesschlüssel) oder .alb3cb2 (V3 gehärtet) — bleibt hier geöffnet, damit der Dateidialog
         funktioniert.
       </p>
+      <h1 class="simple-only" data-i18n="import.simple.title">Schlüsseltafel laden</h1>
+      <p class="sub simple-only" data-i18n="import.simple.sub">Wähle die Datei, die du von deinem Partner bekommen hast.</p>
     </header>
 
-    <section class="card">
+    <section class="card simple-only">
+      <label class="btn btn-primary file-btn">
+        <span data-i18n="import.simple.pick">Datei wählen…</span>
+        <input type="file" id="fileInputSimple" accept=".alb3cb2,.json,application/json,application/octet-stream" hidden />
+      </label>
+      <div class="current-sheet" id="currentSheet" hidden>
+        <p class="current-title" id="currentTitle"></p>
+        <p class="current-check" id="currentCheck"></p>
+        <p class="current-hint" data-i18n="simple.checkHint"></p>
+        <button type="button" class="btn btn-ghost" id="btnClearSimple" data-i18n="import.simple.clear">Tafel entfernen</button>
+      </div>
+      <p class="create-hint">
+        <span data-i18n="import.simple.create"></span>
+        <a href="https://alberich.pro/?codebook" target="_blank" rel="noopener noreferrer" data-i18n="import.simple.createLink">alberich.pro öffnen</a>
+      </p>
+    </section>
+
+    <section class="card pro-only">
       <label class="btn btn-primary file-btn">
         <span data-i18n="import.pickFile">JSON-Datei wählen…</span>
         <input type="file" id="fileInput" accept="application/json,.json,text/plain" hidden />
@@ -29,7 +48,7 @@
       <p class="file-name" id="fileName" hidden></p>
     </section>
 
-    <section class="card">
+    <section class="card pro-only">
       <p class="or" data-i18n="import.orPaste">oder JSON hier einfügen:</p>
       <textarea
         id="pasteArea"
@@ -47,7 +66,8 @@
     <p class="toast" id="toast" hidden></p>
 
     <footer>
-      <button type="button" class="btn btn-ghost" id="btnClose" data-i18n="import.close">Schließen</button>
+      <button type="button" class="btn btn-ghost pro-only" id="btnClose" data-i18n="import.close">Schließen</button>
+      <button type="button" class="btn btn-primary simple-only" id="btnDone" data-i18n="import.done">Fertig</button>
     </footer>
 
     <script type="module" src="import.js"></script>

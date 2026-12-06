@@ -1,6 +1,6 @@
 # Alberich Companion – Firefox
 
-Version **1.0.25**. V3 gehärtet: `.alb3cb2` laden, Slot folgt der Uhr (UTC+1). Tagesschlüssel weiter JSON. Erzeugen und Live-QR bleiben Web/Android.
+Version **1.0.26**. Ansicht Einfach | Profi wie Web 69. V3 gehärtet: `.alb3cb2` laden, Slot folgt der Uhr (UTC+1). Tagesschlüssel weiter JSON. Erzeugen und Live-QR bleiben Web/Android.
 
 ## Neu laden (nach jedem Fix)
 
@@ -28,7 +28,7 @@ Die Firefox-Sidebar sitzt oft **links** (nicht rechts wie Chrome).
 
 ## Demo-Tafel (Store / Test)
 
-In der Sidebar: **Info** → Warnung lesen → **V3-Demo-Tafel laden**.  
+In der Sidebar: **Profi** → **Hilfe** → Warnung lesen → **V3-Demo-Tafel laden**.
 Datei: `shared/samples/demo-codebook-v3.json` (öffentlich, Tafelwort CPTZ YYH). Legacy: `demo-codebook.json`.
 
 ## Sync von Chrome-UI

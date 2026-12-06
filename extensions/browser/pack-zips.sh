@@ -38,10 +38,8 @@ pack_one() {
     --exclude '*.zip' \
     "$SHARED/" "$dest/shared/"
 
-  # Firefox-Popup gibt es nicht; messages-de.js wäre ungenutzt (ATN/AMO-Klasse).
-  if [[ "$name" == "Firefox" ]]; then
-    rm -f "$dest/shared/messages-de.js"
-  fi
+  # Altes Popup und messages-de.js sind seit 1.0.26 entfernt; Reste nie mitpacken.
+  test ! -e "$dest/popup" || { echo "leftover popup/ in $name" >&2; exit 1; }
 
   python3 - "$dest" <<'PY'
 import json, re, sys
@@ -129,9 +127,7 @@ PY
   python3 - "$out" "$version" "$name" <<'PY'
 import sys, zipfile
 path, version, name = sys.argv[1], sys.argv[2], sys.argv[3]
-forbidden = ("shared/tests/", "samples/README.md")
-if name == "Firefox":
-    forbidden += ("messages-de.js",)
+forbidden = ("shared/tests/", "samples/README.md", "messages-de.js", "popup/")
 with zipfile.ZipFile(path) as z:
     names = z.namelist()
     if any(n.endswith(".zip") or n.endswith(".xpi") for n in names):

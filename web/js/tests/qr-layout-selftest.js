@@ -20,8 +20,8 @@ const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const versions = readFileSync(new URL('../../VERSIONS', import.meta.url), 'utf8');
 
-assert(/web\.revision=68\b/.test(versions), 'product revision matches 68');
-assert(app.includes("const VERSION = '1.0 (Revision 68)'"), 'app VERSION matches 68');
+assert(/web\.revision=69\b/.test(versions), 'product revision matches 69');
+assert(app.includes("const VERSION = '1.0 (Revision 69)'"), 'app VERSION matches 69');
 
 const shareStart = html.indexOf('id="qrShareModal"');
 const share = html.slice(shareStart, html.indexOf('id="toast"', shareStart));

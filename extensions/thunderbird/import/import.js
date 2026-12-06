@@ -21,6 +21,15 @@ import {
   t,
 } from '../shared/i18n.js';
 import { loadCourierOn } from '../shared/courier-store.js';
+import {
+  UI_LEVEL,
+  errorKeyForLevel,
+  UI_LEVEL_KEY,
+  loadUiLevel,
+  monthLabel,
+  parseUiLevel,
+  simpleSheetStatus,
+} from '../shared/ui-level.js';
 
 const storage = createBrowserStorage();
 const keys = createKeyManager(storage);
@@ -34,7 +43,50 @@ const els = {
   btnClose: document.getElementById('btnClose'),
   hint: document.getElementById('hint'),
   toast: document.getElementById('toast'),
+  fileInputSimple: document.getElementById('fileInputSimple'),
+  currentSheet: document.getElementById('currentSheet'),
+  currentTitle: document.getElementById('currentTitle'),
+  currentCheck: document.getElementById('currentCheck'),
+  btnClearSimple: document.getElementById('btnClearSimple'),
+  btnDone: document.getElementById('btnDone'),
 };
+
+/** @type {'simple'|'pro'} */
+let uiLevel = UI_LEVEL.SIMPLE;
+
+function applyLevel() {
+  document.body.dataset.level = uiLevel;
+  document.title = t(uiLevel === UI_LEVEL.SIMPLE ? 'import.simple.title' : 'import.title');
+}
+
+function closeSoon() {
+  setTimeout(() => {
+    try {
+      window.close();
+    } catch {
+      /* manuell schließen */
+    }
+  }, 900);
+}
+
+/** Einfach: geladene Tafel mit Monat und Prüfwort zeigen (zum Vergleichen mit dem Partner). */
+function renderCurrentSheet() {
+  if (!els.currentSheet) return;
+  const st = keys.getStatusSummary();
+  const status = simpleSheetStatus(st);
+  if (!st.loaded) {
+    els.currentSheet.hidden = true;
+    return;
+  }
+  els.currentSheet.hidden = false;
+  els.currentSheet.classList.toggle('demo', status === 'demo');
+  els.currentTitle.textContent = status === 'demo'
+    ? t('simple.status.demo')
+    : t('import.simple.current', { month: monthLabel(st.year, st.month, getLocale()) });
+  const word = status === 'demo' ? '' : (st.hardened ? st.fingerprintShort : st.tafelwort) || '';
+  els.currentCheck.textContent = word ? t('simple.checkWord', { word }) : '';
+  els.currentCheck.hidden = !word;
+}
 
 function showHint(msg) {
   els.hint.hidden = !msg;
@@ -93,24 +145,75 @@ async function importRaw(raw) {
   }
   const result = await keys.importSheet(text);
   if (!result.ok) {
-    showHint(t(result.error));
+    showHint(t(errorKeyForLevel(result.error, uiLevel)));
     return false;
   }
   showToast(t('import.success'));
-  // Kurz anzeigen, dann Fenster schließen
-  setTimeout(() => {
-    try {
-      window.close();
-    } catch {
-      /* manuell schließen */
-    }
-  }, 900);
+  closeSoon();
   return true;
 }
 
 async function init() {
   await loadLocale(storage);
+  uiLevel = (await loadUiLevel(storage)).level;
+  await keys.load();
   applyI18n();
+  applyLevel();
+  renderCurrentSheet();
+
+  const api = globalThis.browser ?? globalThis.chrome;
+  api?.storage?.onChanged?.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes[UI_LEVEL_KEY]) {
+      uiLevel = parseUiLevel(changes[UI_LEVEL_KEY].newValue) || UI_LEVEL.SIMPLE;
+      applyLevel();
+    }
+    if (changes['alberichCompanion.v1']) {
+      keys.load().then(() => renderCurrentSheet());
+    }
+  });
+
+  // Einfach: ein Knopf für beide Arten; die Art wird am Inhalt erkannt.
+  // Das Fenster bleibt offen, damit Monat und Prüfwort verglichen werden können.
+  els.fileInputSimple?.addEventListener('change', async () => {
+    const file = els.fileInputSimple.files?.[0];
+    if (!file) return;
+    showHint('');
+    if (await loadCourierOn(storage)) {
+      els.fileInputSimple.value = '';
+      showHint(t('toast.courierNoKeys'));
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      els.fileInputSimple.value = '';
+      const result = await keys.importFile(bytes);
+      if (!result.ok) {
+        showHint(t(errorKeyForLevel(result.error, uiLevel)));
+        return;
+      }
+      renderCurrentSheet();
+      showToast(t('import.simple.success'));
+    } catch (err) {
+      els.fileInputSimple.value = '';
+      console.error('Alberich import failed', err);
+      showHint(t('import.readFailed'));
+    }
+  });
+
+  els.btnClearSimple?.addEventListener('click', async () => {
+    await keys.clearSheet();
+    renderCurrentSheet();
+    showToast(t('import.simple.cleared'));
+  });
+
+  els.btnDone?.addEventListener('click', () => {
+    try {
+      window.close();
+    } catch {
+      /* ignore */
+    }
+  });
 
   els.fileInput.addEventListener('change', async () => {
     const file = els.fileInput.files?.[0];
@@ -148,13 +251,11 @@ async function init() {
       els.fileInputAlb3cb2.value = '';
       const result = await keys.importTimebookBytes(buf);
       if (!result.ok) {
-        showHint(t(result.error));
+        showHint(t(errorKeyForLevel(result.error, uiLevel)));
         return;
       }
       showToast(t('import.success'));
-      setTimeout(() => {
-        try { window.close(); } catch { /* manuell schließen */ }
-      }, 900);
+      closeSoon();
     } catch (err) {
       els.fileInputAlb3cb2.value = '';
       console.error('Alberich alb3cb2 import failed', err);

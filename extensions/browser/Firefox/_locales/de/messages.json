@@ -4,7 +4,11 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Modern-Modus lokal. Tagesschlüssel (JSON) und V3 gehärtet (.alb3cb2). Optional Kurier: nur Geheimtext-QR.",
+    "message": "Texte lokal ver- und entschlüsseln (Modern V3). Ansicht Einfach oder Profi. Schlüsseltafel als Datei. Optional Kurier per QR.",
     "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "Alberich Companion (Seitenleiste)",
+    "description": "Toolbar button tooltip"
   }
 }

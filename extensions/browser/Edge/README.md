@@ -16,10 +16,10 @@ Edge basiert auf Chromium — technisch **wie die Chrome-Version** (Side Panel, 
 
 Identisch zu Chrome:
 
-1. Monatstafel-JSON laden (Codebook)
-2. Tag wählen
-3. Ver-/Entschlüsseln im Panel oder per Rechtsklick → Zwischenablage
-4. DE | EN, Info, Impressum
+1. Schlüsseltafel laden (`.alb3cb2` oder JSON)
+2. Ver-/Entschlüsseln im Panel oder per Rechtsklick → Zwischenablage
+3. Einfach | Profi oben rechts; Tag-Auswahl und Kurier in Profi
+4. DE | EN, Hilfe, Impressum
 
 ## Sync von Chrome
 

@@ -1,17 +1,19 @@
 # Alberich Web – Release Notes (English)
 
-**Current: 1.0 (Revision 68)** — follows revision 67. Local, not uploaded.
+**Current: 1.0 (Revision 69)** — follows revision 68. Local, not uploaded.
 
 | Platform | Now |
 |---|---|
-| **Web** | 1.0 (Revision 68), local |
+| **Web** | 1.0 (Revision 69), local |
 | **Android** | 1.0 (Revision 33), `versionCode` 33, local |
-| **Companion** | 1.0.25 |
-| **Thunderbird** | 1.0.18 |
+| **Companion** | 1.0.26 |
+| **Thunderbird** | 1.0.19 |
 
 What’s new (short): [`whatsnew-en.txt`](whatsnew-en.txt)  
 Long form: [`whatsnew-long-en.txt`](whatsnew-long-en.txt)  
 X: [`promo-x-en.txt`](promo-x-en.txt)
+
+Revision 69 adds Simple and Pro views. The status line shows the active contact group and key status. Web supports up to ten contact groups.
 
 Revision 68: A ring setting typed by hand applies its first letter to the extra rotor. Display, export, authentication group and the machine use that same value. Older messages made with a different stored first letter (usually E) need that letter. Key-sheet import and key QR were not affected.
 

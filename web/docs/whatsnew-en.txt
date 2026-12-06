@@ -1,1 +1,1 @@
-Revision 68. A ring setting typed by hand now applies to the extra rotor as well (first letter). Display, export, authentication group and encryption use that same value. Older messages produced with a different stored first letter (usually E) no longer open under the ring setting on screen: enter that letter. Key-sheet import and key QR were not affected.
+Revision 69 adds Simple and Pro views. The status line shows the active contact group and key status. Web supports up to ten contact groups.

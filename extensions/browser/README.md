@@ -2,8 +2,8 @@
 
 Schlanke Companion-Extension für [alberich.pro](https://alberich.pro) – **nur Modern-Modus**.
 
-- Lokal · JSON-Tafel · V3 gehärtet (`.alb3cb2`) · Demo-Tafel (Info) · Seitenleiste · Kontextmenü · DE|EN  
-- Version **1.0.25** (Chrome / Edge / Firefox) — folgt 1.0.24; Modern (ALBV) plus gehärtete Tafeln
+- Lokal · Ansicht Einfach | Profi · JSON-Tafel · V3 gehärtet (`.alb3cb2`) · Demo-Tafel (Profi → Hilfe) · Seitenleiste · Kontextmenü · DE|EN
+- Version **1.0.26** (Chrome / Edge / Firefox) — folgt 1.0.25; Einfach | Profi wie Web 69
 
 ## Struktur
 
@@ -28,7 +28,7 @@ alberich-browser/
 
 ## Demo-Tafel (Reviewer / Test)
 
-**Info** → Warnung → **Demo-Tafel laden**  
+**Profi** → **Hilfe** → Warnung → **V3-Demo-Tafel laden**
 Dateien: `shared/samples/demo-codebook-v3.json` (Standard-Demo, ALBV) und `demo-codebook.json` (Legacy V1). Öffentlich, nicht produktiv. Tafelwort V3: CPTZ YYH.
 
 ## Sync nach UI-Änderungen

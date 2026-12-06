@@ -43,9 +43,9 @@
   <meta name="twitter:description" content="Alberich verbindet eine historische Enigma-M4-Simulation mit Modern V3, Schlüsseltafeln und Kurier-Modus direkt im Browser.">
   <meta name="twitter:image" content="https://alberich.pro/assets/og-image.png">
 
-  <link rel="icon" href="assets/icon.png" type="image/png" sizes="any">
-  <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="stylesheet" href="styles.css?v=68">
+  <link rel="icon" href="assets/icon.png?v=69" type="image/png" sizes="any">
+  <link rel="apple-touch-icon" href="assets/icon.png?v=69">
+  <link rel="stylesheet" href="styles.css?v=69">
 
   <script type="application/ld+json">
   {
@@ -85,24 +85,30 @@
   }
   </script>
 </head>
-<body>
+<body data-level="simple">
   <header class="app-header">
     <div class="brand">
       <h1>Alberich</h1>
     </div>
     <div class="header-actions">
+      <button type="button" class="level-switch" id="btnUiLevel" role="switch" aria-checked="false" data-i18n-title="level.title" title="Einfach: nur verschlüsseln und entschlüsseln. Profi: alle Einstellungen, historische Enigma, Kurier.">
+        <span class="level-label level-label-simple" data-i18n="level.simple">Einfach</span>
+        <span class="level-track" aria-hidden="true"><span class="level-knob"></span></span>
+        <span class="level-label level-label-pro" data-i18n="level.pro">Profi</span>
+      </button>
       <div class="lang-toggle" id="langToggle" role="group" aria-label="Sprache">
         <button type="button" class="lang-btn" data-locale-btn="de" aria-pressed="false">DE</button>
         <button type="button" class="lang-btn" data-locale-btn="en" aria-pressed="false">EN</button>
       </div>
-      <button class="text-btn" id="btnGuide" type="button" data-i18n="header.guide">Anleitung</button>
+      <button class="text-btn pro-only" id="btnSettings" type="button" data-i18n="header.settings">Einstellungen</button>
+      <button class="text-btn" id="btnGuide" type="button"><span class="pro-only" data-i18n="header.guide">Anleitung</span><span class="simple-only" data-i18n="header.help">Hilfe</span></button>
       <button class="text-btn" id="btnInfo" type="button" data-i18n="header.info">Info</button>
     </div>
   </header>
 
   <main>
     <section class="panel">
-      <div class="courier-role-bar" id="courierRoleBar">
+      <div class="courier-role-bar pro-only" id="courierRoleBar">
         <div class="section-title" data-i18n="courier.roleLabel">Kurier</div>
         <div class="mode-toggle" role="group" aria-label="Kurier">
           <button type="button" class="mode-btn active" id="btnCourierOff" data-i18n="courier.off">Kurier aus</button>
@@ -112,12 +118,27 @@
       </div>
 
       <div id="machineWorkspace">
+      <div class="simple-key-status simple-only" id="simpleKeyStatus" data-status="demo" aria-live="polite">
+        <div class="simple-key-status-main">
+          <span class="simple-key-status-icon" id="simpleKeyStatusIcon" aria-hidden="true">!</span>
+          <div class="simple-key-status-text">
+            <p class="simple-key-status-group"><span id="simpleKeyStatusGroup"></span> <button type="button" class="link-btn" id="btnSimpleSwitchGroup" data-i18n="simple.status.switchGroup">wechseln</button></p>
+            <p class="simple-key-status-title" id="simpleKeyStatusTitle"></p>
+            <p class="simple-key-status-detail" id="simpleKeyStatusDetail"></p>
+          </div>
+        </div>
+        <div class="simple-key-status-actions">
+          <button class="btn btn-primary btn-sm" id="btnSimpleCreateSheet" type="button" data-i18n="simple.status.create">Schlüsseltafel erstellen</button>
+          <button class="btn btn-secondary btn-sm" id="btnSimpleLoadSheet" type="button" data-i18n="simple.status.load">Schlüsseltafel laden</button>
+          <button class="btn btn-secondary btn-sm" id="btnSimpleManageSheet" type="button" data-i18n="simple.status.manage">Schlüsseltafel</button>
+        </div>
+      </div>
       <div class="mode-system" id="modeSystem">
-        <div class="mode-status" id="modeStatus" data-main="modern" aria-live="polite">
+        <div class="mode-status pro-only" id="modeStatus" data-main="modern" aria-live="polite">
           <span class="mode-status-label" data-i18n="mode.active">Aktiver Modus</span>
           <span class="mode-status-value" id="modeStatusValue">Modern · Spruchschlüssel</span>
         </div>
-        <div class="hardened-live-badge" id="hardenedLiveBadge" hidden>
+        <div class="hardened-live-badge pro-only" id="hardenedLiveBadge" hidden>
           <span class="hardened-live-mode" id="hardenedLiveMode"></span>
           <span class="hardened-live-slot" id="hardenedLiveSlot"></span>
           <span class="hardened-live-remain">
@@ -126,7 +147,7 @@
           </span>
         </div>
 
-        <div class="mode-bar mode-bar-main">
+        <div class="mode-bar mode-bar-main pro-only">
           <div class="section-title" style="margin:0;" data-i18n="mode.main">Hauptmodus</div>
           <div class="mode-toggle" role="group" data-i18n-aria="mode.mainAria" aria-label="Hauptmodus">
             <button type="button" class="mode-btn" id="btnMainTraditional" data-main-mode="traditional" data-i18n="mode.traditional">Traditionell</button>
@@ -134,10 +155,10 @@
           </div>
         </div>
 
-        <p class="mode-hint" id="modeHint">
+        <p class="mode-hint pro-only" id="modeHint">
           Endwalze + Lückenfüllerwalzen + Base-26 + automatischer Spruchschlüssel. Für Volltext-Nachrichten.
         </p>
-        <details class="mode-info-details" id="modeInfoDetails">
+        <details class="mode-info-details pro-only" id="modeInfoDetails">
           <summary class="mode-info-summary">
             <span class="mode-info-icon" aria-hidden="true">i</span>
             <span data-i18n="mode.info.summary">Kurz erklärt</span>
@@ -145,7 +166,7 @@
           <p class="mode-info-body" id="modeInfoBody" data-i18n="mode.info.modernPermutation"></p>
         </details>
 
-        <div class="mode-bar mode-bar-procedure procedure-locked" id="traditionalProcedureBar">
+        <div class="mode-bar mode-bar-procedure procedure-locked pro-only" id="traditionalProcedureBar">
           <div class="section-title" style="margin:0;" data-i18n="mode.procedure">Verfahren</div>
           <div class="mode-toggle" role="group" data-i18n-aria="mode.procedureAria" aria-label="Schlüsselverfahren">
             <button type="button" class="mode-btn" id="btnModeSimple" data-mode="simple" data-i18n="mode.simple" disabled aria-disabled="true">Einfach</button>
@@ -156,14 +177,14 @@
           </p>
         </div>
 
-        <p class="charset-line" id="charsetLine" aria-live="polite">
+        <p class="charset-line pro-only" id="charsetLine" aria-live="polite">
           <span data-i18n="charset.modern">Zeichensatz: Volltext (Base-26)</span>
         </p>
 
         <p class="muted modern-crypto-error" id="modernCryptoError" hidden role="alert"></p>
       </div>
 
-      <div class="feature-panel" id="modernFeaturePanel" hidden>
+      <div class="feature-panel pro-only" id="modernFeaturePanel" hidden>
         <div class="feature-panel-title" data-i18n="modern.featuresTitle">Modern aktiv</div>
         <p class="feature-line" id="modernAutoKeyStatus" data-i18n="modern.autoKeyStatus">
           Spruchschlüssel: wird automatisch erzeugt
@@ -184,7 +205,7 @@
         </div>
       </div>
 
-      <div class="message-key-bar" id="messageKeyBar" hidden>
+      <div class="message-key-bar pro-only" id="messageKeyBar" hidden>
         <div class="message-key-fields">
           <div class="message-key-field">
             <label for="messageKeyInput" data-i18n="message.keyLabel">Spruchschlüssel (4)</label>
@@ -207,7 +228,7 @@
 
       <div class="message-key-bar direction-bar" id="directionBar" hidden>
         <div class="traffic-bar">
-          <div class="section-title" style="margin:0;" data-i18n="message.trafficType">Eingabe-Art</div>
+          <div class="section-title pro-only" style="margin:0;" data-i18n="message.trafficType">Eingabe-Art</div>
           <div class="mode-toggle" role="group" data-i18n-aria="message.trafficTypeAria" aria-label="Klartext oder Geheimtext">
             <button type="button" class="mode-btn active" id="btnRolePlain" data-role="plain" data-i18n="role.plain">Klartext</button>
             <button type="button" class="mode-btn" id="btnRoleCipher" data-role="cipher" data-i18n="role.cipher">Geheimtext</button>
@@ -218,7 +239,7 @@
         </p>
       </div>
 
-      <div class="message-key-bar modern-session-bar" id="modernSessionBar" hidden>
+      <div class="message-key-bar modern-session-bar pro-only" id="modernSessionBar" hidden>
         <div class="modern-session-head">
           <p class="muted modern-session-status" data-i18n="modern.autoKeyStatus">
             Spruchschlüssel: wird automatisch erzeugt
@@ -279,7 +300,7 @@
 
       <div class="field-block">
         <div class="field-head">
-          <div class="field-label"><span data-i18n="field.output">Ausgabe</span> <span class="count-badge" id="outputCount">0/0</span></div>
+          <div class="field-label"><span id="outputFieldLabel" data-i18n="field.output">Ausgabe</span> <span class="count-badge" id="outputCount">0/0</span></div>
           <div class="field-actions">
             <button class="icon-btn" id="btnCopyOutput" type="button" data-i18n-aria="field.copyOutputAria" aria-label="Ausgabe kopieren">
               <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1Zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16h-9V7h9v14Z"/></svg>
@@ -297,7 +318,7 @@
 
       <button class="btn btn-secondary" id="btnClearAll" type="button" data-i18n="field.clearAll">Alle Felder löschen</button>
 
-      <div class="rotor-section" id="rotorSection">
+      <div class="rotor-section pro-only" id="rotorSection">
         <div class="section-title" data-i18n="rotor.sectionTitle">Aktuelle Walzenstellung</div>
         <div class="mono-line" id="reflectorLabel">Endwalze QWERTYUIOPASDFGHJKLZXCVBNM · Lagecode B568</div>
         <p class="muted endwalze-hint" id="endwalzeHint" hidden data-i18n="modern.endwalzeNote">
@@ -313,10 +334,17 @@
         <div class="plugboard-pairs" id="plugboardPairs"></div>
       </div>
 
-      <p class="footer-note" data-i18n="footer.reciprocal">Traditionell ist reziprok (gleiche Einstellung = Ver- und Entschlüsseln). Modern: Klartext senden, Geheimtext empfangen — gleicher Tagesschlüssel.</p>
+      <div class="simple-howto simple-only">
+        <h2 class="simple-howto-title" data-i18n="simple.howto.title">So geht's</h2>
+        <p data-i18n="simple.howto.body">Du und dein Partner habt dieselbe Schlüsseltafel. Du tippst deinen Text und kopierst das Ergebnis in Mail oder Messenger. Dein Partner fügt es unter „Entschlüsseln“ ein. Wer die Tafel nicht hat, sieht nur Buchstabensalat.</p>
+        <p data-i18n-html="simple.howto.more"><a href="/manual/de/#schritte">Wie funktioniert das?</a></p>
+        <p class="simple-thunderbird" data-i18n-html="simple.thunderbird">Du nutzt Thunderbird? <a href="https://addons.thunderbird.net/addon/alberich-mail-companion/" target="_blank" rel="noopener noreferrer">So richtest du das Add-on ein →</a></p>
       </div>
 
-      <div id="courierBridge" hidden>
+      <p class="footer-note pro-only" data-i18n="footer.reciprocal">Traditionell ist reziprok (gleiche Einstellung = Ver- und Entschlüsseln). Modern: Klartext senden, Geheimtext empfangen — gleicher Tagesschlüssel.</p>
+      </div>
+
+      <div id="courierBridge" class="pro-only" hidden>
         <div class="courier-bridge-card">
           <div class="feature-panel-title" data-i18n="courier.bridgeTitle">Kurier-Brücke</div>
           <p class="muted" data-i18n="courier.bridgeBody"></p>
@@ -375,10 +403,11 @@
 
   <div class="modal" id="setupModal">
     <div class="modal-card wide">
-      <h2 data-i18n="setup.title">Walzenkonfiguration</h2>
-      <p class="muted" id="setupModalIntro">Spruchschlüssel = Startlage der Walzen. Änderungen gelten sofort.</p>
+      <h2><span class="pro-only" data-i18n="setup.title">Walzenkonfiguration</span><span class="simple-only" data-i18n="simple.sheet.title">Schlüsseltafel</span></h2>
+      <p class="muted simple-only" data-i18n="simple.sheet.intro">Du und dein Partner braucht dieselbe Schlüsseltafel. Erstelle sie hier einmal im Monat und gib sie deinem Partner – oder lade die Tafel, die du bekommen hast.</p>
+      <p class="muted pro-only" id="setupModalIntro">Spruchschlüssel = Startlage der Walzen. Änderungen gelten sofort.</p>
 
-      <div class="setup-source-bar">
+      <div class="setup-source-bar pro-only">
         <div class="section-title" style="margin:0;" data-i18n="setup.source">Schlüsselquelle</div>
         <div class="mode-toggle" role="group" data-i18n-aria="setup.sourceAria" aria-label="Schlüsselquelle">
           <button type="button" class="mode-btn" id="btnSourceCodebook" data-source="codebook" data-i18n="setup.sourceCodebook">Schlüsseltafel</button>
@@ -387,18 +416,19 @@
       </div>
 
       <div class="codebook-panel" id="codebookPanel" hidden>
-        <div class="networks-section">
+        <div class="networks-section" id="networksSection">
           <div class="networks-header">
-            <span class="section-title networks-title" data-i18n="network.section">Netze</span>
+            <span class="section-title networks-title"><span class="pro-only" data-i18n="network.section">Netze</span><span class="simple-only" data-i18n="simple.network.section">Kontaktgruppe</span></span>
             <span class="muted networks-count" id="networksCount"></span>
           </div>
+          <p class="muted simple-only simple-network-hint" data-i18n="simple.network.hint">Eine Kontaktgruppe pro Partner oder Runde (z. B. Familie, Verein). Wähle die Gruppe – die Tafel, die du erstellst oder lädst, gilt dann für diese Gruppe.</p>
           <div class="networks-list" id="networksList" role="list"></div>
           <div class="networks-toolbar">
-            <button class="btn btn-secondary btn-sm" id="btnNetworkAdd" type="button" data-i18n="network.add">Netz hinzufügen</button>
+            <button class="btn btn-secondary btn-sm" id="btnNetworkAdd" type="button"><span class="pro-only" data-i18n="network.add">Netz hinzufügen</span><span class="simple-only" data-i18n="simple.network.add">Gruppe hinzufügen</span></button>
             <button class="btn btn-secondary btn-sm" id="btnNetworkRename" type="button" data-i18n="network.rename">Umbenennen</button>
-            <button class="btn btn-secondary btn-sm" id="btnNetworkClearSheet" type="button" data-i18n="network.clearSheet">Tafel entfernen</button>
-            <button class="btn btn-secondary btn-sm btn-danger-ghost" id="btnNetworkDelete" type="button" data-i18n="network.delete">Netz löschen</button>
-            <button class="btn btn-sm btn-emergency" id="btnNetworkWipeAll" type="button" data-i18n="network.wipeAll">Not-Aus</button>
+            <button class="btn btn-secondary btn-sm pro-only" id="btnNetworkClearSheet" type="button" data-i18n="network.clearSheet">Tafel entfernen</button>
+            <button class="btn btn-secondary btn-sm btn-danger-ghost pro-only" id="btnNetworkDelete" type="button" data-i18n="network.delete">Netz löschen</button>
+            <button class="btn btn-sm btn-emergency pro-only" id="btnNetworkWipeAll" type="button" data-i18n="network.wipeAll">Not-Aus</button>
           </div>
         </div>
 
@@ -411,8 +441,10 @@
           </div>
         </div>
         <div class="codebook-generate">
-          <div class="section-title" data-i18n="codebook.generateTitle">Tafel erzeugen</div>
-          <p class="muted codebook-generate-hint" data-i18n="codebook.generateHint">Gleicher Algorithmus wie die Android-App. Bleibt in diesem Browser; QR nur mit dem Offline-Gerät des Partners teilen — nicht über den Messenger.</p>
+          <div class="section-title"><span class="pro-only" data-i18n="codebook.generateTitle">Tafel erzeugen</span><span class="simple-only" data-i18n="simple.sheet.createTitle">Neue Schlüsseltafel erstellen</span></div>
+          <p class="muted codebook-generate-hint simple-only" data-i18n="simple.sheet.createHint">Wähle den Monat. Alberich erstellt die Tafel hier im Browser.</p>
+          <p class="simple-only simple-target-group" data-target-group="create"></p>
+          <p class="muted codebook-generate-hint pro-only" data-i18n="codebook.generateHint">Gleicher Algorithmus wie die Android-App. Bleibt in diesem Browser; QR nur mit dem Offline-Gerät des Partners teilen — nicht über den Messenger.</p>
           <div class="codebook-generate-fields">
             <div class="codebook-day-field">
               <label for="codebookGenMonth" data-i18n="codebook.generateMonth">Monat</label>
@@ -423,7 +455,7 @@
               <select id="codebookGenYear"></select>
             </div>
           </div>
-          <div class="codebook-kind" id="codebookKindBlock" hidden>
+          <div class="codebook-kind pro-only" id="codebookKindBlock" hidden>
             <span class="codebook-endwalze-label" id="codebookKindLabel" data-i18n="codebook.kindLabel">Tafeltyp</span>
             <div class="mode-toggle mode-toggle-compact" id="codebookKindToggle" role="radiogroup" aria-labelledby="codebookKindLabel">
               <button type="button" class="mode-btn mode-btn-modern active" id="btnKindHardened" data-codebook-kind="hardened" aria-pressed="true" data-i18n="codebook.kindHardened">V3 gehärtet</button>
@@ -464,7 +496,7 @@
               <div class="mode-info-body codebook-policy-info-body" data-i18n-html="codebook.hardened.info.body"></div>
             </details>
           </fieldset>
-          <div class="codebook-endwalze-policy">
+          <div class="codebook-endwalze-policy pro-only">
             <span class="codebook-endwalze-label" data-i18n="codebook.endwalzePolicy">Endwalze</span>
             <div class="mode-toggle mode-toggle-compact" id="codebookEndwalzePolicy" role="group" data-i18n-aria="codebook.endwalzePolicyAria" aria-label="Endwalzen-Auswahl">
               <button type="button" class="mode-btn mode-btn-modern" data-endwalze-policy="permutation" data-i18n="codebook.policy.permutation" data-i18n-title="codebook.policy.permutationHint" title="Freie 26-Buchstaben-Permutation, unabhängige Kerben">Freie Permutation</button>
@@ -479,39 +511,44 @@
               <div class="mode-info-body codebook-policy-info-body" data-i18n-html="codebook.policy.info.body"></div>
             </details>
           </div>
-          <p class="muted codebook-policy-hint" data-i18n="codebook.policy.hint">Vorauswahl folgt dem Hauptmodus. Du kannst die Option ändern.</p>
+          <p class="muted codebook-policy-hint pro-only" data-i18n="codebook.policy.hint">Vorauswahl folgt dem Hauptmodus. Du kannst die Option ändern.</p>
           <p class="codebook-policy-mismatch" data-policy-mismatch hidden></p>
           <p class="muted" id="codebookGenerateStatus" hidden data-i18n="codebook.generating">Schlüsseltafel wird erzeugt …</p>
           <button class="btn btn-primary" id="btnGenerateCodebook" type="button" data-i18n="codebook.generateButton">Schlüsseltafel erzeugen</button>
         </div>
-        <div class="section-title codebook-import-title" data-i18n="codebook.importTitle">Import</div>
+        <div class="section-title codebook-import-title" id="codebookImportTitle"><span class="pro-only" data-i18n="codebook.importTitle">Import</span><span class="simple-only" data-i18n="simple.sheet.loadTitle">Schlüsseltafel laden</span></div>
+        <p class="simple-only simple-target-group" data-target-group="load"></p>
         <div class="codebook-actions">
           <input type="file" id="codebookFileInput" accept="application/json,.json,.alb3cb2,application/octet-stream" hidden>
           <input type="file" id="codebookQrFileInput" accept="image/*,.png,.jpg,.jpeg,.gif,.webp" hidden>
           <button class="btn btn-secondary" id="btnImportCodebook" type="button" data-i18n="codebook.importFile">Datei importieren</button>
           <button class="btn btn-secondary" id="btnImportCodebookQr" type="button" data-i18n="codebook.importQr">QR-Bild laden</button>
           <button class="btn btn-secondary" id="btnScanCodebookQr" type="button" data-i18n="codebook.scanQr">Kamera scannen</button>
-          <div class="codebook-day-field">
+          <div class="codebook-day-field pro-only">
             <label for="codebookDaySelect" data-i18n="codebook.dayLabel">Tag der Tafel</label>
             <select id="codebookDaySelect" disabled></select>
             <button class="btn btn-secondary" id="btnCodebookToday" type="button" data-i18n="codebook.today" disabled>Heute</button>
           </div>
         </div>
         <div class="codebook-share" id="codebookShareRow">
-          <span class="section-title codebook-share-title" data-i18n="share.section">Tafel teilen</span>
+          <span class="section-title codebook-share-title"><span class="pro-only" data-i18n="share.section">Tafel teilen</span><span class="simple-only" data-i18n="simple.sheet.shareTitle">Mit dem Partner teilen</span></span>
+          <p class="muted simple-only codebook-share-hint" data-i18n="simple.sheet.shareHint">Am besten persönlich übergeben – als Datei (z. B. USB-Stick) oder als QR-Code von Bildschirm zu Kamera. Nicht per Mail oder Messenger.</p>
           <div class="codebook-share-actions">
-            <button class="btn btn-secondary" id="btnShowSheet" type="button" data-i18n="sheet.show">Tafel anzeigen</button>
+            <button class="btn btn-secondary pro-only" id="btnShowSheet" type="button" data-i18n="sheet.show">Tafel anzeigen</button>
             <button class="btn btn-secondary" id="btnExportCodebookJson" type="button" data-i18n="share.exportJson">JSON speichern</button>
             <button class="btn btn-secondary" id="btnExportCodebookQr" type="button" data-i18n="share.showQr">QR anzeigen</button>
-            <button class="btn btn-secondary" id="btnShareCodebook" type="button" data-i18n="share.share">Teilen</button>
+            <button class="btn btn-secondary pro-only" id="btnShareCodebook" type="button" data-i18n="share.share">Teilen</button>
           </div>
         </div>
-        <p class="muted codebook-hint" id="codebookHint" data-i18n="codebook.formatHint">
+        <div class="simple-wipe simple-only">
+          <button class="btn btn-sm btn-emergency" id="btnSimpleWipeAll" type="button" data-i18n="simple.network.wipeAll">Not-Aus: alle Schlüssel auf diesem Gerät löschen</button>
+        </div>
+        <p class="muted codebook-hint pro-only" id="codebookHint" data-i18n="codebook.formatHint">
           JSON (alberich-codebook) oder QR-PNG (ALBERICH-CBQR1|gzip|…).
         </p>
       </div>
 
-      <div class="form-grid" id="manualSetupGrid" style="margin-top: 12px;">
+      <div class="form-grid pro-only" id="manualSetupGrid" style="margin-top: 12px;">
         <div class="codebook-endwalze-policy" id="manualEndwalzePolicyBlock">
           <span class="codebook-endwalze-label" data-i18n="codebook.endwalzePolicy">Endwalze</span>
           <div class="mode-toggle mode-toggle-compact" id="manualEndwalzePolicy" role="group" data-i18n-aria="codebook.endwalzePolicyAria" aria-label="Endwalzen-Auswahl">
@@ -604,6 +641,9 @@
           <button class="btn btn-primary" id="btnCloseSetup" type="button" data-i18n="setup.done">Fertig</button>
         </div>
       </div>
+      <div class="modal-actions simple-only">
+        <button class="btn btn-primary" data-close="setupModal" type="button" data-i18n="setup.done">Fertig</button>
+      </div>
     </div>
   </div>
 
@@ -611,6 +651,19 @@
     <div class="modal-card guide-card">
       <h2 data-i18n="guide.title">Alberich – Kurzanleitung</h2>
 
+      <div class="simple-only">
+        <p data-i18n="simple.guide.intro">Alberich verschlüsselt Text direkt in deinem Browser. Nur wer dieselbe Schlüsseltafel hat, kann ihn lesen.</p>
+        <ol class="guide-steps">
+          <li data-i18n="simple.guide.li1">Schlüsseltafel erstellen: oben auf „Schlüsseltafel erstellen“, Monat wählen, erstellen.</li>
+          <li data-i18n="simple.guide.li2">Mit dem Partner teilen: „Als Datei speichern“ oder „QR anzeigen“. Am besten persönlich übergeben. Dein Partner lädt die Tafel bei sich unter „Schlüsseltafel laden“. Vergleicht danach das Prüfwort – es muss gleich sein.</li>
+          <li data-i18n="simple.guide.li3">Nachricht schicken: „Verschlüsseln“, Text tippen, Ergebnis kopieren und in Mail oder Messenger einfügen. Zum Lesen: „Entschlüsseln“ und den ganzen verschlüsselten Text einfügen.</li>
+        </ol>
+        <p data-i18n="simple.guide.month">Die Tafel gilt einen Monat. Für den nächsten Monat erstellt ihr eine neue.</p>
+        <p data-i18n="simple.guide.pro">Mehr Einstellungen, die historische Enigma und den Zwei-Geräte-Modus gibt es oben rechts unter „Profi“.</p>
+        <p data-i18n-html="simple.thunderbird">Du nutzt Thunderbird? <a href="https://addons.thunderbird.net/addon/alberich-mail-companion/" target="_blank" rel="noopener noreferrer">So richtest du das Add-on ein →</a></p>
+      </div>
+
+      <div class="pro-only">
       <h3 data-i18n="guide.s1.title">1. Was ist Alberich?</h3>
       <p data-i18n="guide.s1.body"></p>
 
@@ -682,6 +735,7 @@
         <li data-i18n="guide.s7.li3"></li>
         <li data-i18n="guide.s7.li4"></li>
       </ul>
+      </div>
       <p data-i18n-html="guide.handbook"></p>
       <p data-i18n-html="guide.android">Android: <a href="/fdroid/">Play Store oder F-Droid unter alberich.pro/fdroid</a>.</p>
 
@@ -712,7 +766,7 @@
       <p data-i18n-html="about.android">Android: <a href="/fdroid/">Play Store oder F-Droid unter alberich.pro/fdroid</a>.</p>
       <p data-i18n-html="about.license">Lizenz: <a href="LICENSE">AGPL-3.0-only</a> · <a href="https://github.com/MyEngineeringTools/alberich" target="_blank" rel="noopener noreferrer">Quellcode</a>. Name und Marke sind nicht unter der AGPL lizenziert.</p>
       <p class="muted" data-i18n-html="about.thirdParty">QR und Kompression: qrcode-generator (MIT, Kazuhiko Arase), jsQR (Apache-2.0, Cosmo Wolfe), fflate (MIT, Arjun Barrett). <a href="THIRD_PARTY.md">Hinweise Dritter</a>. „QR Code“ ist eine Marke von DENSO WAVE.</p>
-      <p id="versionLabel">Version 1.0 (Revision 68) · Modern V3</p>
+      <p id="versionLabel">Version 1.0 (Revision 69) · Modern V3</p>
       <div class="modal-actions">
         <button class="text-btn" data-close="infoModal" type="button" data-i18n="common.close">Schließen</button>
       </div>
@@ -826,6 +880,6 @@
       });
     });
   </script>
-  <script type="module" src="js/app.js?v=68"></script>
+  <script type="module" src="js/app.js?v=69"></script>
 </body>
 </html>

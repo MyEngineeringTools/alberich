@@ -60,6 +60,17 @@ import {
   saveCourierIntent,
   saveCourierOn,
 } from '../shared/courier-store.js';
+import {
+  UI_LEVEL,
+  UI_LEVEL_KEY,
+  errorKeyForLevel,
+  loadUiLevel,
+  monthLabel,
+  parseUiLevel,
+  saveUiLevel,
+  simpleSheetStatus,
+} from '../shared/ui-level.js';
+import { getAlberichDateTime } from '../shared/timebook/alberich-key-time.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const storage = createBrowserStorage();
@@ -115,6 +126,16 @@ const els = {
   courierConfirmText: document.getElementById('courierConfirmText'),
   btnCourierConfirmYes: document.getElementById('btnCourierConfirmYes'),
   btnCourierConfirmNo: document.getElementById('btnCourierConfirmNo'),
+  btnUiLevel: document.getElementById('btnUiLevel'),
+  levelAnnounce: document.getElementById('levelAnnounce'),
+  simpleStatus: document.getElementById('simpleStatus'),
+  simpleStatusTitle: document.getElementById('simpleStatusTitle'),
+  simpleStatusDetail: document.getElementById('simpleStatusDetail'),
+  simpleCheck: document.getElementById('simpleCheck'),
+  simpleCheckWord: document.getElementById('simpleCheckWord'),
+  btnSimpleSheet: document.getElementById('btnSimpleSheet'),
+  simpleWhere: document.getElementById('simpleWhere'),
+  linkManual: document.getElementById('linkManual'),
 };
 
 /** @type {boolean} */
@@ -127,6 +148,107 @@ let courierOn = false;
 let courierLetters = '';
 /** @type {boolean|null} */
 let pendingCourier = null;
+/** @type {'simple'|'pro'} */
+let uiLevel = UI_LEVEL.SIMPLE;
+
+function isSimple() {
+  return uiLevel === UI_LEVEL.SIMPLE;
+}
+
+/** Text je Ebene: in Einfach der Alltagstext, sonst der bisherige. */
+function tl(simpleKey, proKey, vars) {
+  return t(isSimple() ? simpleKey : proKey, vars);
+}
+
+function applyLevelUi() {
+  document.body.dataset.level = uiLevel;
+  if (els.btnUiLevel) {
+    els.btnUiLevel.setAttribute('aria-checked', isSimple() ? 'false' : 'true');
+  }
+  els.btnEncrypt.textContent = tl('simple.encrypt', 'ui.encrypt');
+  els.btnDecrypt.textContent = tl('simple.decrypt', 'ui.decrypt');
+  if (els.footerText && !courierOn) {
+    els.footerText.textContent = tl('ui.footerSimple', 'ui.footer');
+  }
+  if (els.linkManual) {
+    els.linkManual.href = getLocale() === 'en'
+      ? 'https://alberich.pro/manual/en/#step-by-step'
+      : 'https://alberich.pro/manual/de/#schritte';
+  }
+}
+
+/**
+ * Einfach: kein Kurier; Tagesschlüssel folgt dem heutigen Tag (Alberich-Schlüsselzeit).
+ */
+async function enforceSimpleState() {
+  if (!isSimple()) return;
+  if (courierOn) {
+    courierOn = false;
+    hideCourierConfirm();
+    await saveCourierOn(storage, false);
+    applyCourierUi();
+  }
+  const state = keys.getState();
+  if (state.sheet && !state.timebook) {
+    const alb = getAlberichDateTime(Date.now());
+    if (Number(state.sheet.year) === alb.year
+      && Number(state.sheet.month) === alb.month
+      && state.selectedDay !== alb.day) {
+      await keys.setDay(alb.day);
+    }
+  }
+}
+
+async function setUiLevel(level) {
+  const next = parseUiLevel(level) || UI_LEVEL.SIMPLE;
+  if (next === uiLevel) return;
+  uiLevel = await saveUiLevel(storage, next);
+  if (els.levelAnnounce) els.levelAnnounce.hidden = true;
+  await enforceSimpleState();
+  applyLevelUi();
+  refreshStatus();
+  await refreshContext();
+  showToast(t(isSimple() ? 'level.nowSimple' : 'level.nowPro'));
+}
+
+function renderSimpleStatus(st) {
+  if (!els.simpleStatus) return;
+  const status = simpleSheetStatus(st);
+  const locale = getLocale();
+  els.simpleStatus.dataset.status = status;
+  const month = st.loaded ? monthLabel(st.year, st.month, locale) : '';
+  let title = '';
+  let detail = '';
+  if (status === 'none') {
+    title = t('simple.status.none');
+    detail = t('simple.status.noneDetail');
+  } else if (status === 'demo') {
+    title = t('simple.status.demo');
+    detail = t('simple.status.demoDetail');
+  } else if (status === 'otherMonth') {
+    title = t('simple.status.otherMonth', { month });
+    detail = t('simple.status.otherMonthDetail', {
+      today: monthLabel(st.albYear, st.albMonth, locale),
+    });
+  } else {
+    title = t('simple.status.ok', { month });
+    detail = st.hardened
+      ? t('simple.status.okHardened', { remain: st.remain || '' })
+      : t('simple.status.okDaily', { day: st.day ?? '' });
+  }
+  els.simpleStatusTitle.textContent = title;
+  els.simpleStatusDetail.textContent = detail;
+  const word = st.loaded && status !== 'demo'
+    ? (st.hardened ? st.fingerprintShort : st.tafelwort) || ''
+    : '';
+  els.simpleCheck.hidden = !word;
+  els.simpleCheckWord.textContent = word ? t('simple.checkWord', { word }) : '';
+  els.btnSimpleSheet.textContent = status === 'ok'
+    ? t('simple.btnSheet')
+    : t('simple.btnLoad');
+  els.btnSimpleSheet.classList.toggle('btn-primary', status !== 'ok');
+  els.btnSimpleSheet.classList.toggle('btn-secondary', status === 'ok');
+}
 
 function hintTargets() {
   return [els.hint, els.courierHintMsg].filter(Boolean);
@@ -169,7 +291,9 @@ function applyCourierUi() {
   els.btnCourierOn?.classList.toggle('active', on);
   if (els.courierHint) els.courierHint.hidden = !on;
   if (els.tagline) els.tagline.textContent = t(on ? 'ui.taglineCourier' : 'ui.tagline');
-  if (els.footerText) els.footerText.textContent = t(on ? 'ui.footerCourier' : 'ui.footer');
+  if (els.footerText) {
+    els.footerText.textContent = t(on ? 'ui.footerCourier' : isSimple() ? 'ui.footerSimple' : 'ui.footer');
+  }
   refreshCourierBridge();
 }
 
@@ -297,7 +421,7 @@ function errorText(result) {
   if (result.error === 'modern.needMinPlugs') {
     return t(result.error, { count: result.plugCount ?? 0 });
   }
-  return t(result.error);
+  return t(errorKeyForLevel(result.error, uiLevel));
 }
 
 function applyStaticI18n() {
@@ -317,6 +441,7 @@ function applyStaticI18n() {
   els.btnLangDe.classList.toggle('active', getLocale() === 'de');
   els.btnLangEn.classList.toggle('active', getLocale() === 'en');
   applyCourierUi();
+  applyLevelUi();
 }
 
 function showSession(messageKey, header, messageId, pruefgruppe) {
@@ -333,6 +458,11 @@ function showSession(messageKey, header, messageId, pruefgruppe) {
 }
 
 function refreshStatus() {
+  renderSimpleStatus(keys.getStatusSummary());
+  refreshProStatus();
+}
+
+function refreshProStatus() {
   const st = keys.getStatusSummary();
   renderSheetChrome(els, st, t, getLocale());
   if (els.hardenedLive) {
@@ -403,6 +533,11 @@ function updateSourceStatus() {
     els.composeStatus.textContent = t('ui.sourceStatusNo');
     els.composeStatus.classList.toggle('empty', true);
   }
+  if (els.simpleWhere) {
+    els.simpleWhere.textContent = t(hasCompose
+      ? 'simple.where.compose'
+      : hasMessage ? 'simple.where.message' : 'simple.where.none');
+  }
   updateActionButtons(!!keys.getDayConfig());
 }
 
@@ -440,7 +575,7 @@ async function onEncrypt() {
   }
   const body = await readComposeBody();
   if (!body.ok) {
-    showHint(t('ui.encryptNeedsCompose'));
+    showHint(errorText({ error: 'ui.encryptNeedsCompose' }));
     await refreshContext();
     return;
   }
@@ -456,7 +591,7 @@ async function onEncrypt() {
   } else {
     const config = keys.getDayConfig();
     if (!config) {
-      showHint(t('modern.noKey'));
+      showHint(errorText({ error: 'modern.noKey' }));
       return;
     }
     result = await encryptModern(config, body.text);
@@ -470,7 +605,7 @@ async function onEncrypt() {
   if (!(await writeBackCompose(cipher))) return;
 
   showSession(result.messageKey, result.header, result.messageId, result.pruefgruppe);
-  showToast(t('ui.encryptDone'));
+  showToast(tl('simple.encryptDone', 'ui.encryptDone'));
 }
 
 async function onDecrypt() {
@@ -482,7 +617,7 @@ async function onDecrypt() {
   const book = keys.getTimebook();
   const config = book ? null : keys.getDayConfig();
   if (!book && !config) {
-    showHint(t('modern.noKey'));
+    showHint(errorText({ error: 'modern.noKey' }));
     return;
   }
 
@@ -500,7 +635,7 @@ async function onDecrypt() {
     }
     if (!(await writeBackCompose(result.plainText))) return;
     showSession(result.messageKey, result.header, result.messageId, result.pruefgruppe);
-    showToast(t('ui.decryptDone'));
+    showToast(tl('simple.decryptDone', 'ui.decryptDone'));
     return;
   }
 
@@ -532,7 +667,29 @@ async function onDecrypt() {
   }
 
   showSession(result.messageKey, result.header, result.messageId, result.pruefgruppe);
-  showToast(t('ui.decryptOpenedTab'));
+  showToast(tl('simple.decryptOpenedTab', 'ui.decryptOpenedTab'));
+}
+
+async function openImportWindow() {
+  showHint('');
+  if (courierOn) {
+    showHint(t('toast.courierNoKeys'));
+    return;
+  }
+  try {
+    await api.runtime.sendMessage({ type: 'openImport' });
+  } catch {
+    try {
+      await api.windows.create({
+        url: api.runtime.getURL('import/import.html'),
+        type: 'popup',
+        width: 460,
+        height: 520,
+      });
+    } catch {
+      showHint(t('import.openFailed'));
+    }
+  }
 }
 
 async function setLanguage(locale) {
@@ -547,7 +704,14 @@ async function init() {
   await keys.load();
   courierOn = await loadCourierOn(storage);
   courierLetters = await loadCourierDraft(storage);
+  const level = await loadUiLevel(storage);
+  uiLevel = level.level;
+  await enforceSimpleState();
   applyStaticI18n();
+  if (level.announce && els.levelAnnounce) {
+    els.levelAnnounce.textContent = t('level.announce');
+    els.levelAnnounce.hidden = false;
+  }
   refreshStatus();
   await refreshContext();
   applyCourierUi();
@@ -558,7 +722,8 @@ async function init() {
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes['alberichCompanion.v1']) {
-      keys.load().then(() => {
+      keys.load().then(async () => {
+        await enforceSimpleState();
         refreshStatus();
         refreshContext();
       });
@@ -569,6 +734,16 @@ async function init() {
         refreshStatus();
         await refreshContext();
       });
+    }
+    if (changes[UI_LEVEL_KEY]) {
+      const next = parseUiLevel(changes[UI_LEVEL_KEY].newValue);
+      if (next && next !== uiLevel) {
+        uiLevel = next;
+        enforceSimpleState().then(() => {
+          applyLevelUi();
+          refreshStatus();
+        });
+      }
     }
     if (changes['alberichCompanion.courierOn']) {
       courierOn = changes['alberichCompanion.courierOn'].newValue === true;
@@ -604,7 +779,7 @@ async function init() {
       if (!res.ok) throw new Error(String(res.status));
       const result = await keys.importSheet(await res.text());
       if (!result.ok) {
-        showHint(t(result.error));
+        showHint(errorText(result));
         return;
       }
       refreshStatus();
@@ -626,32 +801,16 @@ async function init() {
     const day = Number(els.daySelect.value);
     if (!day) return;
     const r = await keys.setDay(day);
-    if (!r.ok) showHint(t(r.error));
+    if (!r.ok) showHint(errorText(r));
     refreshStatus();
     await refreshContext();
   });
 
-  els.btnLoadSheet.addEventListener('click', async () => {
-    showHint('');
-    if (courierOn) {
-      showHint(t('toast.courierNoKeys'));
-      return;
-    }
-    try {
-      await api.runtime.sendMessage({ type: 'openImport' });
-    } catch {
-      try {
-        await api.windows.create({
-          url: api.runtime.getURL('import/import.html'),
-          type: 'popup',
-          width: 460,
-          height: 520,
-        });
-      } catch {
-        showHint(t('import.openFailed'));
-      }
-    }
+  els.btnUiLevel?.addEventListener('click', () => {
+    setUiLevel(isSimple() ? UI_LEVEL.PRO : UI_LEVEL.SIMPLE);
   });
+  els.btnSimpleSheet?.addEventListener('click', () => openImportWindow());
+  els.btnLoadSheet.addEventListener('click', () => openImportWindow());
 
   els.btnClearSheet.addEventListener('click', async () => {
     await keys.clearSheet();

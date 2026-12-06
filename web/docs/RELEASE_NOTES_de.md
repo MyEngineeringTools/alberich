@@ -1,17 +1,19 @@
 # Alberich Web – Release Notes (Deutsch)
 
-**Aktuell: 1.0 (Revision 68)** — folgt Revision 67. Lokal, nicht hochgeladen.
+**Aktuell: 1.0 (Revision 69)** — folgt Revision 68. Lokal, nicht hochgeladen.
 
 | Plattform | Stand |
 |---|---|
-| **Web** | 1.0 (Revision 68), lokal |
+| **Web** | 1.0 (Revision 69), lokal |
 | **Android** | 1.0 (Revision 33), `versionCode` 33, lokal |
-| **Companion** | 1.0.25 |
-| **Thunderbird** | 1.0.18 |
+| **Companion** | 1.0.26 |
+| **Thunderbird** | 1.0.19 |
 
 What’s new kurz: [`whatsnew-de.txt`](whatsnew-de.txt)  
 Ausführlich: [`whatsnew-long-de.txt`](whatsnew-long-de.txt)  
 X: [`promo-x-de.txt`](promo-x-de.txt)
+
+Revision 69 führt Einfach und Profi ein. Die Statuszeile zeigt die aktive Kontaktgruppe und den Schlüsselstatus. Bis zu zehn Kontaktgruppen lassen sich verwalten.
 
 Revision 68: Die manuelle Ringstellung übernimmt den ersten Buchstaben für die Zusatzwalze. Anzeige, Export, Prüfgruppe und Maschine nutzen denselben Wert. Ältere Nachrichten mit stillem anderem ersten Buchstaben (meist E) brauchen diesen Buchstaben. Schlüsseltafel und Schlüssel-QR waren nicht betroffen.
 

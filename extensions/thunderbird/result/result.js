@@ -16,6 +16,7 @@ import {
   t,
 } from '../shared/i18n.js';
 import { createBrowserStorage } from '../shared/key-manager.js';
+import { UI_LEVEL, loadUiLevel } from '../shared/ui-level.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const storage = createBrowserStorage();
@@ -40,6 +41,12 @@ function applyI18n() {
 async function init() {
   await loadLocale(storage);
   applyI18n();
+  const simple = (await loadUiLevel(storage)).level === UI_LEVEL.SIMPLE;
+  if (simple) {
+    document.getElementById('resultTitle').textContent = t('result.simple.title');
+    document.getElementById('resultNote').textContent = t('result.simple.note');
+    document.title = t('result.simple.title');
+  }
 
   const data = await api.storage.local.get(RESULT_STORAGE_KEY);
   const payload = data?.[RESULT_STORAGE_KEY];
@@ -55,8 +62,8 @@ async function init() {
 
   const bits = [];
   if (payload.subject) bits.push(payload.subject);
-  if (payload.messageKey) bits.push(`${t('ui.messageKey')}: ${payload.messageKey}`);
-  if (payload.header) bits.push(`${t('ui.headerGroup')}: ${payload.header}`);
+  if (!simple && payload.messageKey) bits.push(`${t('ui.messageKey')}: ${payload.messageKey}`);
+  if (!simple && payload.header) bits.push(`${t('ui.headerGroup')}: ${payload.header}`);
   els.metaLine.textContent = bits.join(' · ');
 
   // Nach dem Anzeigen nicht länger im Storage behalten (weniger Spuren)

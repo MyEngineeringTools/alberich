@@ -50,6 +50,20 @@ import {
   dismissMonthMismatch,
   renderSheetChrome,
 } from '../shared/sheet-status-ui.js';
+import {
+  UI_LEVEL,
+  UI_LEVEL_KEY,
+  errorKeyForLevel,
+  loadUiLevel,
+  monthLabel,
+  parseUiLevel,
+  saveUiLevel,
+  simpleSheetStatus,
+} from '../shared/ui-level.js';
+import { getAlberichDateTime } from '../shared/timebook/alberich-key-time.js';
+
+/** Ergebnis eines Rechtsklicks (Service Worker → storage.session). */
+const MENU_EVENT_KEY = 'alberichCompanion.menuEvent';
 
 const storage = createChromeStorage();
 const keys = createKeyManager(storage);
@@ -120,7 +134,32 @@ const els = {
   btnCourierClear: document.getElementById('btnCourierClear'),
   courierHintMsg: document.getElementById('courierHintMsg'),
   courierToast: document.getElementById('courierToast'),
+  btnUiLevel: document.getElementById('btnUiLevel'),
+  levelAnnounce: document.getElementById('levelAnnounce'),
+  menuNotice: document.getElementById('menuNotice'),
+  linkManual: document.getElementById('linkManual'),
+  simpleStatus: document.getElementById('simpleStatus'),
+  simpleStatusTitle: document.getElementById('simpleStatusTitle'),
+  simpleStatusDetail: document.getElementById('simpleStatusDetail'),
+  simpleCheck: document.getElementById('simpleCheck'),
+  simpleCheckWord: document.getElementById('simpleCheckWord'),
+  fileInputSimple: document.getElementById('fileInputSimple'),
+  btnSimpleClear: document.getElementById('btnSimpleClear'),
 };
+
+/** @type {'simple'|'pro'} */
+let uiLevel = UI_LEVEL.SIMPLE;
+/** Einfach: was gerade im Textfeld steht ('' | 'cipher' | 'plain'). */
+let simpleField = '';
+let menuNoticeTimer = 0;
+
+function isSimple() {
+  return uiLevel === UI_LEVEL.SIMPLE;
+}
+
+function tl(simpleKey, proKey, vars) {
+  return t(isSimple() ? simpleKey : proKey, vars);
+}
 
 /** @type {'send'|'recv'} */
 let role = 'send';
@@ -179,10 +218,12 @@ function applyCourierUi() {
   els.btnCourierOn?.classList.toggle('active', on);
   if (els.courierHint) els.courierHint.hidden = !on;
   if (els.tagline) {
-    els.tagline.textContent = t(on ? 'ui.taglineCourier' : 'ui.tagline');
+    els.tagline.textContent = on ? t('ui.taglineCourier') : tl('ui.taglineSimple', 'ui.tagline');
   }
   if (els.footerText) {
-    els.footerText.textContent = t(on ? 'ui.footerCourier' : 'ui.footer');
+    els.footerText.textContent = on
+      ? t('ui.footerCourier')
+      : tl('ui.footerSimple', 'ui.footer');
   }
   refreshCourierBridge();
 }
@@ -345,7 +386,118 @@ function errorText(result) {
   if (result.error === 'modern.needMinPlugs') {
     return t(result.error, { count: result.plugCount ?? 0 });
   }
-  return t(result.error);
+  return t(errorKeyForLevel(result.error, uiLevel));
+}
+
+function applyLevelUi() {
+  document.body.dataset.level = uiLevel;
+  if (els.btnUiLevel) {
+    els.btnUiLevel.setAttribute('aria-checked', isSimple() ? 'false' : 'true');
+  }
+  els.btnEncrypt.textContent = tl('simple.encrypt', 'ui.encrypt');
+  els.btnDecrypt.textContent = tl('simple.decrypt', 'ui.decrypt');
+  if (els.footerText && !courierOn) {
+    els.footerText.textContent = tl('ui.footerSimple', 'ui.footer');
+  }
+  if (els.tagline && !courierOn) {
+    els.tagline.textContent = tl('ui.taglineSimple', 'ui.tagline');
+  }
+  if (els.linkManual) {
+    els.linkManual.href = getLocale() === 'en'
+      ? 'https://alberich.pro/manual/en/#step-by-step'
+      : 'https://alberich.pro/manual/de/#schritte';
+  }
+  applyRole();
+}
+
+/** Einfach: Kurier aus, Tagesschlüssel = heute (Alberich-Schlüsselzeit). */
+async function enforceSimpleState() {
+  if (!isSimple()) return;
+  if (courierOn) {
+    courierOn = false;
+    stopCourierScan();
+    hideCourierQr();
+    await saveCourierOn(storage, false);
+    applyCourierUi();
+  }
+  const state = keys.getState();
+  if (state.sheet && !state.timebook) {
+    const alb = getAlberichDateTime(Date.now());
+    if (Number(state.sheet.year) === alb.year
+      && Number(state.sheet.month) === alb.month
+      && state.selectedDay !== alb.day) {
+      await keys.setDay(alb.day);
+    }
+  }
+}
+
+async function setUiLevel(level) {
+  const next = parseUiLevel(level) || UI_LEVEL.SIMPLE;
+  if (next === uiLevel) return;
+  uiLevel = await saveUiLevel(storage, next);
+  if (els.levelAnnounce) els.levelAnnounce.hidden = true;
+  await enforceSimpleState();
+  applyLevelUi();
+  refreshStatus();
+  showToast(t(isSimple() ? 'level.nowSimple' : 'level.nowPro'));
+}
+
+function renderSimpleStatus(st) {
+  if (!els.simpleStatus) return;
+  const status = simpleSheetStatus(st);
+  const locale = getLocale();
+  els.simpleStatus.dataset.status = status;
+  const month = st.loaded ? monthLabel(st.year, st.month, locale) : '';
+  let title = '';
+  let detail = '';
+  if (status === 'none') {
+    title = t('simple.status.none');
+    detail = t('simple.status.noneDetail');
+  } else if (status === 'demo') {
+    title = t('simple.status.demo');
+    detail = t('simple.status.demoDetail');
+  } else if (status === 'otherMonth') {
+    title = t('simple.status.otherMonth', { month });
+    detail = t('simple.status.otherMonthDetail', {
+      today: monthLabel(st.albYear, st.albMonth, locale),
+    });
+  } else {
+    title = t('simple.status.ok', { month });
+    detail = st.hardened
+      ? t('simple.status.okHardened', { remain: st.remain || '' })
+      : t('simple.status.okDaily', { day: st.day ?? '' });
+  }
+  els.simpleStatusTitle.textContent = title;
+  els.simpleStatusDetail.textContent = detail;
+  const word = st.loaded && status !== 'demo'
+    ? (st.hardened ? st.fingerprintShort : st.tafelwort) || ''
+    : '';
+  els.simpleCheck.hidden = !word;
+  els.simpleCheckWord.textContent = word ? t('simple.checkWord', { word }) : '';
+  if (els.btnSimpleClear) els.btnSimpleClear.hidden = !st.loaded;
+}
+
+/** Rechtsklick-Ergebnis aus dem Service Worker anzeigen (Befund 2, 1.0.26). */
+function showMenuEvent(ev) {
+  if (!els.menuNotice || !ev || typeof ev !== 'object') return;
+  if (Date.now() - Number(ev.at || 0) > 5 * 60 * 1000) return;
+  let msg = '';
+  if (ev.msgKey) msg = t(ev.msgKey);
+  else if (ev.error) msg = t('menu.failed', { msg: errorText({ error: ev.error }) });
+  if (!msg) return;
+  els.menuNotice.textContent = msg;
+  els.menuNotice.hidden = false;
+  els.menuNotice.classList.toggle('ok', ev.ok === true);
+  if (menuNoticeTimer) clearTimeout(menuNoticeTimer);
+  menuNoticeTimer = window.setTimeout(() => {
+    els.menuNotice.hidden = true;
+  }, ev.ok ? 6000 : 20000);
+  void sessionArea()?.remove?.(MENU_EVENT_KEY);
+}
+
+function sessionArea() {
+  const api = globalThis.browser?.storage?.session ? globalThis.browser : globalThis.chrome;
+  return api?.storage?.session || null;
 }
 
 /** Statische UI-Strings aus data-i18n* anwenden */
@@ -429,12 +581,20 @@ function applyRole() {
   const send = role === 'send';
   els.roleSend.classList.toggle('active', send);
   els.roleRecv.classList.toggle('active', !send);
-  els.fieldLabel.textContent = t(send ? 'ui.plain' : 'ui.cipher');
-  els.mainText.placeholder = t(
-    send ? 'ui.placeholderPlain' : 'ui.placeholderCipher',
-  );
+  if (isSimple()) {
+    els.fieldLabel.textContent = t(
+      simpleField === 'cipher' ? 'simple.fieldCipher'
+        : simpleField === 'plain' ? 'simple.fieldPlain' : 'simple.field',
+    );
+    els.mainText.placeholder = t('simple.placeholder');
+  } else {
+    els.fieldLabel.textContent = t(send ? 'ui.plain' : 'ui.cipher');
+    els.mainText.placeholder = t(
+      send ? 'ui.placeholderPlain' : 'ui.placeholderCipher',
+    );
+  }
   els.mainText.classList.toggle('cipher-mode', !send);
-  els.mainText.spellcheck = send;
+  els.mainText.spellcheck = send && !/^\s*ALBV\b/.test(els.mainText.value);
 }
 
 /**
@@ -452,6 +612,7 @@ function refreshStatus() {
     timestampMs: Date.now(),
   });
   renderSheetChrome(els, st, t, getLocale());
+  renderSimpleStatus(st);
 
   if (els.hardenedLive) {
     if (st.loaded && st.hardened && !st.outOfMonth) {
@@ -526,12 +687,10 @@ async function importRaw(raw) {
   }
   const result = await keys.importSheet(raw);
   if (!result.ok) {
-    showHint(t(result.error));
+    showHint(errorText(result));
     return;
   }
-  modernSession.invalidate();
-  clearSessionFold();
-  refreshStatus();
+  await afterImport();
   const word = keys.getStatusSummary().tafelwort;
   showToast(word ? t('sheetLoadedWord', { word }) : t('sheetLoaded'));
 }
@@ -544,14 +703,31 @@ async function importAlb3cb2(bytes) {
   }
   const result = await keys.importTimebookBytes(bytes);
   if (!result.ok) {
-    showHint(t(result.error));
+    showHint(errorText(result));
     return;
   }
-  modernSession.invalidate();
-  clearSessionFold();
-  refreshStatus();
+  await afterImport();
   const fp = keys.getStatusSummary().fingerprintShort;
   showToast(fp ? t('sheetLoadedHardened', { fp }) : t('sheetLoaded'));
+}
+
+async function afterImport() {
+  modernSession.invalidate();
+  clearSessionFold();
+  await enforceSimpleState();
+  refreshStatus();
+}
+
+/** Einfach: ein Knopf für .alb3cb2 und JSON, Art am Inhalt erkannt. */
+async function importSimpleFile(bytes) {
+  showHint('');
+  const result = await keys.importFile(bytes);
+  if (!result.ok) {
+    showHint(errorText(result));
+    return;
+  }
+  await afterImport();
+  showToast(t('simple.sheetLoaded'));
 }
 
 function ensureSlotTick() {
@@ -598,7 +774,7 @@ async function writeClipboard(text) {
 async function setLanguage(locale) {
   await saveLocale(storage, locale);
   applyStaticI18n();
-  applyRole();
+  applyLevelUi();
   updateSessionFold(null);
   refreshStatus();
   // Menü-Titel im SW aktualisieren (storage.onChanged macht dasselbe —
@@ -617,15 +793,44 @@ async function init() {
   await keys.load();
   courierOn = await loadCourierOn(storage);
   courierLetters = await loadCourierDraft(storage);
+  const level = await loadUiLevel(storage);
+  uiLevel = level.level;
+  if (els.levelAnnounce) els.levelAnnounce.hidden = !level.announce;
+  await enforceSimpleState();
   applyStaticI18n();
+  applyLevelUi();
   refreshStatus();
   applyRole();
   clearSessionFold();
   applyCourierUi();
   ensureSlotTick();
 
+  try {
+    const session = sessionArea();
+    if (session) {
+      const got = await session.get(MENU_EVENT_KEY);
+      showMenuEvent(got?.[MENU_EVENT_KEY]);
+    }
+  } catch {
+    /* storage.session fehlt: kein Hinweis */
+  }
+
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'session') {
+      if (changes[MENU_EVENT_KEY]?.newValue) showMenuEvent(changes[MENU_EVENT_KEY].newValue);
+      return;
+    }
     if (area !== 'local') return;
+    if (changes[UI_LEVEL_KEY]) {
+      const next = parseUiLevel(changes[UI_LEVEL_KEY].newValue);
+      if (next && next !== uiLevel) {
+        uiLevel = next;
+        enforceSimpleState().then(() => {
+          applyLevelUi();
+          refreshStatus();
+        });
+      }
+    }
     if (changes['alberichCompanion.v1']) {
       keys.load().then(() => {
         refreshStatus();
@@ -635,7 +840,7 @@ async function init() {
     if (changes['alberichCompanion.locale']) {
       loadLocale(storage).then(() => {
         applyStaticI18n();
-        applyRole();
+        applyLevelUi();
         updateSessionFold(null);
         refreshStatus();
       });
@@ -651,6 +856,38 @@ async function init() {
         refreshCourierBridge();
       }
     }
+  });
+
+  els.btnUiLevel?.addEventListener('click', () => {
+    void setUiLevel(isSimple() ? UI_LEVEL.PRO : UI_LEVEL.SIMPLE);
+  });
+  els.fileInputSimple?.addEventListener('change', async () => {
+    const file = els.fileInputSimple.files?.[0];
+    els.fileInputSimple.value = '';
+    if (!file) return;
+    try {
+      await importSimpleFile(new Uint8Array(await file.arrayBuffer()));
+    } catch {
+      showHint(t('import.readFailed'));
+    }
+  });
+  els.btnSimpleClear?.addEventListener('click', async () => {
+    await keys.clearSheet();
+    modernSession.invalidate();
+    clearSessionFold();
+    refreshStatus();
+    showToast(t('sheetCleared'));
+  });
+  els.mainText.addEventListener('input', () => {
+    // Geheimtext nicht rot unterstreichen
+    els.mainText.spellcheck = !/^\s*ALBV\b/.test(els.mainText.value);
+    if (isSimple() && simpleField) {
+      simpleField = '';
+      applyRole();
+    }
+  });
+  els.menuNotice?.addEventListener('click', () => {
+    els.menuNotice.hidden = true;
   });
 
   els.btnLangDe.addEventListener('click', () => setLanguage('de'));
@@ -675,7 +912,7 @@ async function init() {
       const text = await res.text();
       const result = await keys.importSheet(text);
       if (!result.ok) {
-        showHint(t(result.error));
+        showHint(errorText(result));
         return;
       }
       clearSessionFold();
@@ -707,7 +944,7 @@ async function init() {
     const day = Number(els.daySelect.value);
     if (!day) return;
     const r = await keys.setDay(day);
-    if (!r.ok) showHint(t(r.error));
+    if (!r.ok) showHint(errorText(r));
     clearSessionFold();
     refreshStatus();
   });
@@ -832,7 +1069,7 @@ async function init() {
     } else {
       const config = keys.getDayConfig();
       if (!config) {
-        showHint(t('modern.noKey'));
+        showHint(errorText({ error: 'modern.noKey' }));
         return;
       }
       result = await encryptModern(config, plain);
@@ -849,9 +1086,10 @@ async function init() {
       pruefgruppe: result.pruefgruppe,
     });
     role = 'recv';
+    simpleField = 'cipher';
     applyRole();
     refreshStatus();
-    showToast(t('encryptOk'));
+    showToast(tl('simple.encryptDone', 'encryptOk'));
   });
 
   els.btnDecrypt.addEventListener('click', async () => {
@@ -872,7 +1110,7 @@ async function init() {
     } else {
       const config = keys.getDayConfig();
       if (!config) {
-        showHint(t('modern.noKey'));
+        showHint(errorText({ error: 'modern.noKey' }));
         return;
       }
       result = await decryptModern(config, cipher);
@@ -889,8 +1127,9 @@ async function init() {
       pruefgruppe: result.pruefgruppe,
     });
     role = 'send';
+    simpleField = 'plain';
     applyRole();
-    showToast(t('decryptOk'));
+    showToast(tl('simple.decryptDone', 'decryptOk'));
   });
 
   els.btnCopy.addEventListener('click', async () => {
@@ -933,6 +1172,8 @@ async function init() {
 
   els.btnClear.addEventListener('click', () => {
     els.mainText.value = '';
+    simpleField = '';
+    applyRole();
     modernSession.invalidate();
     clearSessionFold();
     refreshStatus();

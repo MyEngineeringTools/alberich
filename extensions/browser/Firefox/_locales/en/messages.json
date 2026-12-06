@@ -4,7 +4,11 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Modern mode locally. Daily-key JSON and V3 hardened (.alb3cb2). Optional courier: ciphertext QR only.",
+    "message": "Encrypt and decrypt text locally (Modern V3). Simple or Pro view. Code sheet as a file. Optional courier: ciphertext QR only.",
     "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "Alberich Companion (side panel)",
+    "description": "Toolbar button tooltip"
   }
 }

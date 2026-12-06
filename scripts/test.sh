@@ -35,6 +35,7 @@ node js/tests/timebook-sheet-view-selftest.js
 node js/tests/w10b-layout-selftest.js
 node js/tests/qr-layout-selftest.js
 node js/tests/ring-thin-selftest.js
+node js/tests/ui-level-selftest.js
 node js/tests/v3-protocol-golden-selftest.js
 python3 ../reference/alberich_reference.py --vectors ../reference/v3-protocol-golden.json
 
@@ -46,12 +47,14 @@ node research/fingerprint-selftest.mjs
 echo
 echo "— browser companion —"
 cd "$ROOT/extensions/browser"
+node shared/tests/ui-level-selftest.mjs
 node shared/tests/selftest.mjs
 node shared/tests/courier-qr-selftest.mjs
 
 echo
 echo "— thunderbird —"
 cd "$ROOT/extensions/thunderbird"
+node ../tests/mail-ui-level-selftest.mjs
 node shared/tests/selftest.mjs
 node shared/tests/courier-qr-selftest.mjs
 

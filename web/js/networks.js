@@ -8,7 +8,7 @@
 import { parseCodebookJson, findCodebookDay, defaultCodebookDay } from './codebook.js';
 import { isTimebook, validateTimebook } from './timebook.js';
 
-export const MAX_NETWORKS = 5;
+export const MAX_NETWORKS = 10;
 export const DEFAULT_NETWORK_NAME = 'My network';
 
 /**

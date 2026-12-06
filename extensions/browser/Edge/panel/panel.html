@@ -8,10 +8,10 @@
     <title>Alberich Companion</title>
     <link rel="stylesheet" href="panel.css" />
   </head>
-  <body class="panel-body">
+  <body class="panel-body" data-level="simple">
     <header class="header">
       <div class="brand">
-        <span class="logo" aria-hidden="true">A</span>
+        <img class="logo-img" src="../icons/icon-32.png" width="32" height="32" alt="" aria-hidden="true" />
         <div>
           <h1>Alberich Companion</h1>
           <p class="tagline" id="tagline" data-i18n="ui.tagline">Modern · Seitenleiste</p>
@@ -28,15 +28,30 @@
             type="button"
             class="btn-info"
             id="btnInfo"
-            data-i18n="ui.info"
-            data-i18n-title="ui.infoTitle"
-            title="Kurzhilfe"
+            data-i18n="ui.help"
+            data-i18n-title="ui.helpTitle"
+            title="Kurzanleitung und Impressum"
             aria-expanded="false"
           >
-            Info
+            Hilfe
           </button>
         </div>
-        <div class="header-links">
+        <div class="header-top-row">
+          <button
+            type="button"
+            class="level-switch"
+            id="btnUiLevel"
+            role="switch"
+            aria-checked="false"
+            data-i18n-title="level.title"
+            title="Ansicht: Einfach oder Profi"
+          >
+            <span class="level-label level-simple" data-i18n="level.simple">Einfach</span>
+            <span class="level-track" aria-hidden="true"><span class="level-knob"></span></span>
+            <span class="level-label level-pro" data-i18n="level.pro">Profi</span>
+          </button>
+        </div>
+        <div class="header-links pro-only">
           <a
             class="link-external"
             href="https://alberich.pro/"
@@ -56,8 +71,19 @@
     </header>
 
     <div class="info-panel" id="infoPanel" hidden>
-      <h2 data-i18n="ui.infoHeading">Kurzhilfe</h2>
-      <ul>
+      <h2 data-i18n="ui.help">Hilfe</h2>
+      <ol class="simple-help simple-only">
+        <li data-i18n="simple.help.1"></li>
+        <li data-i18n="simple.help.2"></li>
+        <li data-i18n="simple.help.3"></li>
+        <li data-i18n="simple.help.4"></li>
+      </ol>
+      <p class="info-more simple-only">
+        <a id="linkManual" href="https://alberich.pro/manual/de/" target="_blank" rel="noopener noreferrer" data-i18n="simple.help.manual">Handbuch</a>
+        ·
+        <a href="https://alberich.pro/?codebook" target="_blank" rel="noopener noreferrer" data-i18n="simple.help.create">Schlüsseltafel erstellen</a>
+      </p>
+      <ul class="pro-only">
         <li>
           <strong data-i18n="ui.info.modern.label">Nur Modern:</strong>
           <span data-i18n="ui.info.modern.body"> Endwalze, Lückenfüller, Base-26, Auto-Spruchschlüssel.</span>
@@ -90,17 +116,16 @@
           <span data-i18n="ui.info.local.body"> Alles bleibt lokal — kein Upload, keine Telemetrie.</span>
         </li>
       </ul>
-      <p class="info-more">
+      <p class="info-more pro-only">
         <span data-i18n="ui.info.fullApp">Volle Walzen-UI und Traditionell-Modus:</span>
         <a href="https://alberich.pro/" target="_blank" rel="noopener noreferrer">alberich.pro</a>
       </p>
-      <p class="info-more">
+      <p class="info-more pro-only">
         <span data-i18n="ui.info.codebook">Codebook:</span>
         <a href="https://alberich.pro/?codebook" target="_blank" rel="noopener noreferrer"
           >alberich.pro</a>
-        >
       </p>
-      <div class="info-demo">
+      <div class="info-demo pro-only">
         <p><strong data-i18n="ui.demoHeading">Demo-Tafel (Store / Test)</strong></p>
         <p class="demo-warn" data-i18n="ui.demoWarn">
           Nur zum Ausprobieren — öffentlich, nicht geheim, nicht für echte Nachrichten verwenden.
@@ -135,7 +160,10 @@
       </div>
     </div>
 
-    <div class="courier-bar">
+    <p class="level-announce" id="levelAnnounce" role="status" hidden data-i18n="level.announce"></p>
+    <p class="hint menu-notice" id="menuNotice" role="status" hidden></p>
+
+    <div class="courier-bar pro-only">
       <div class="section-title" data-i18n="courier.roleLabel">Kurier</div>
       <div class="role-bar courier-toggle" role="group" aria-label="Kurier">
         <button type="button" class="role-btn active" id="btnCourierOff" data-i18n="courier.off">
@@ -149,12 +177,31 @@
     </div>
 
     <div id="machineWorkspace">
-    <p class="howto">
+    <p class="howto pro-only">
       <strong data-i18n="ui.howto.label">Im Browser:</strong>
       <span data-i18n="ui.howto.body"> markieren → Rechtsklick → „Alberich: … (Zwischenablage)“.</span>
     </p>
 
-    <section class="card key-card">
+    <section class="card simple-status simple-only" id="simpleStatus" data-status="none">
+      <div class="simple-status-icon" aria-hidden="true"></div>
+      <div class="simple-status-body">
+        <p class="simple-status-title" id="simpleStatusTitle"></p>
+        <p class="simple-status-detail" id="simpleStatusDetail"></p>
+        <p class="simple-check" id="simpleCheck" hidden>
+          <span id="simpleCheckWord"></span>
+          <span class="simple-check-hint" data-i18n="simple.checkHint"></span>
+        </p>
+        <div class="simple-sheet-row">
+          <label class="btn btn-secondary file-btn">
+            <span data-i18n="simple.btnLoad">Schlüsseltafel laden</span>
+            <input type="file" id="fileInputSimple" accept=".alb3cb2,.json,application/json,application/octet-stream" hidden />
+          </label>
+          <button type="button" class="btn btn-ghost" id="btnSimpleClear" hidden data-i18n="simple.clearSheet" data-i18n-title="simple.clearSheetTitle">Entfernen</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card key-card pro-only">
       <div class="status empty" id="keyStatus" data-i18n="ui.noSheet">Keine Tafel — bitte JSON laden</div>
       <div class="tafelwort-line" id="tafelwortLine" hidden></div>
       <div class="hardened-live" id="hardenedLive" hidden></div>
@@ -202,7 +249,7 @@
     </section>
 
     <section class="card">
-      <div class="role-bar" role="group" aria-label="Richtung">
+      <div class="role-bar pro-only" role="group" aria-label="Richtung">
         <button type="button" class="role-btn active" id="roleSend" data-role="send" data-i18n="ui.send">
           Senden
         </button>
@@ -211,7 +258,7 @@
         </button>
       </div>
 
-      <details class="fold session-fold" id="sessionFold">
+      <details class="fold session-fold pro-only" id="sessionFold">
         <summary>
           <span data-i18n="ui.messageKey">Spruchschlüssel</span>
           <span class="session-summary mono" id="sessionSummary">auto · —</span>
@@ -261,6 +308,7 @@
           Entschlüsseln
         </button>
       </div>
+      <p class="simple-where simple-only" data-i18n="simple.where"></p>
       <div class="actions secondary">
         <button type="button" class="btn btn-secondary" id="btnCopy" data-i18n="ui.copy">Kopieren</button>
         <button type="button" class="btn btn-secondary" id="btnPaste" data-i18n="ui.paste">Einfügen</button>

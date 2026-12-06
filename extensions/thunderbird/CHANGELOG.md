@@ -1,5 +1,20 @@
 # Changelog – Alberich Mail Companion
 
+## 1.0.19
+
+- **Ansicht „Einfach | Profi“** wie Web-Revision 69. Regler oben im Popup, gespeichert als `alberichCompanion.uiLevel`. Erstinstallation → Einfach; vorhandene Tafel oder Kurier ohne Wahl → Profi mit einmaligem Hinweis.
+- Einfach: Statuszeile (grün/gelb/rot) mit Countdown und Prüfwort, „Mail verschlüsseln“ / „Mail entschlüsseln“, Ort-Hinweis, Fehlertexte im Alltagston, Hilfe in drei Schritten. Kurier, Tag-Auswahl, Sitzungsblock, Demo-Tafel nur in Profi. Wechsel nach Einfach schaltet den Kurier aus; Tagesschlüssel folgt dem heutigen Tag (Alberich-Schlüsselzeit).
+- Import-Fenster in Einfach: ein Dateiknopf für `.alb3cb2` und JSON (Erkennung am Inhalt), danach Monat und Prüfwort, „Tafel entfernen“, Link zum Erstellen auf alberich.pro. Ergebnis-Tab in Einfach ohne Spruchschlüssel/Kopfgruppe.
+- **Prüfwort gehärteter Tafeln wie im Web:** `XXXX-XXXX-XXXX` (erste 12 Hex-Zeichen, groß). Vorher `xxxxxxxx…xxxx`.
+- Eingabegrenzen aus Web 69 (`shared/crypto/limits.js`, `modern-v3.js`); `cipher-engine.js` auf Web-Stand (Ring der Griechenwalze). Nachrichtenformat unverändert, Rundtest Web ↔ TB grün.
+- Badge: „!“ auch bei Demo-Tafel und Tafel aus anderem Monat; Text DE/EN statt fest „JSON laden“.
+- „Codebook laden“ → „Schlüsseltafel laden“. Neues Logo im Kopf (Icon-Dateien schon in den Quellen). Manifest-Beschreibung neu.
+- Fehlertexte für beschädigte Tafeln und Geheimtexte (vorher interne Namen wie `limits.cipher`, `timebook.err.month`, `cbqr2.err.packageDigest`); in Einfach ein Satz („Diese Datei ist keine gültige Schlüsseltafel …“, „Text noch unvollständig …“). Auch Import-Fehler laufen jetzt durch die Einfach-Zuordnung.
+- Kurier-Rückfrage: Knöpfe zeigten „courier.confirmYes“ / „courier.confirmNo“ (Texte fehlten seit 1.0.18). Jetzt „Ja“ / „Nein“ (EN „Yes“ / „No“). Der Selbsttest prüft jetzt alle Text-Schlüssel aus HTML und JS.
+- Neu: `shared/ui-level.js`, `tests/ui-level-selftest.mjs` (außerhalb des XPI).
+
+Folgt der veröffentlichten **1.0.18**.
+
 ## 1.0.18
 
 - Packaging: ungenutzte `shared/timebook/modern-session.js` nicht mehr im XPI (ATN 1.0.17)

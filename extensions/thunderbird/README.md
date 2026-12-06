@@ -6,7 +6,7 @@ Begleitet [alberich.pro](https://alberich.pro): JSON-Tagesschl√ºssel und V3 geh√
 
 | | |
 |---|---|
-| **Version** | 1.0.17 |
+| **Version** | 1.0.19 |
 | **Add-on-Name** | Alberich Mail Companion |
 | **Extension-Ordner** | `thunderbird/` |
 | **ID** | `alberich-mail@alberich.pro` |

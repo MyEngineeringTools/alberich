@@ -2,6 +2,20 @@
 
 Format: Version **X.Y (Revision N)**
 
+## 1.0 (Revision 69) — lokal, 6. Dezember 2026
+
+- Neuer Regler **Einfach | Profi** oben rechts. Erstbesuch startet in Einfach. Wer schon Einstellungen hat, bleibt in Profi und bekommt einmal einen Hinweis. Die Wahl wird gespeichert, `?simple` und `?pro` setzen sie per Link.
+- **Einfach** ist reines Modern V3: Statuszeile zur Schlüsseltafel, Verschlüsseln/Entschlüsseln, „Dein Text“, Ergebnis mit Kopieren und Teilen, „So geht's“ und ein Hinweis auf das Thunderbird-Add-on. Kurier, historische Enigma, Walzen, Steckerbrett, Sitzungsblock (ALBV bis Prüfgruppe) und alle Tafel-Optionen sind ausgeblendet, nicht entfernt.
+- Ohne eigene Schlüsseltafel warnt Einfach sichtbar: Der öffentliche Demo-Schlüssel ist für jeden lesbar. Verschlüsseln bleibt zum Ausprobieren erlaubt.
+- Schlüsseltafel-Dialog in Einfach: erstellen (fest V3 gehärtet, 4 Stunden), als Datei speichern, QR zeigen, laden (Datei, Kamera), Prüfwort zum Vergleichen, Not-Aus. Volle Textfelder werden nach Rückfrage geleert statt den Dialog zu sperren. Mehrere Netze heißen dort „Kontaktgruppe“.
+- Einfache Fehlermeldungen in Einfach (andere Tafel, unvollständiger Text, kein Alberich-Text). Profi behält die genauen Meldungen.
+- Kurzanleitung in Einfach: drei Schritte. Die sieben Kapitel bleiben in Profi.
+- Einfach zeigt die aktive **Kontaktgruppe** oben in der Statuszeile („wechseln“ öffnet die Auswahl). Im Tafel-Dialog lassen sich Gruppen wählen, hinzufügen und umbenennen. Erstellen und Laden nennen die Zielgruppe („Wird gespeichert in: …“). Eine leere Gruppe fällt auf den Demo-Schlüssel mit Warnung zurück, nicht auf den Schlüssel einer anderen Gruppe. Tafel entfernen und Gruppe löschen bleiben in Profi.
+- Netze/Kontaktgruppen: höchstens **10** statt 5 (`MAX_NETWORKS`, beide Ebenen). Android bleibt vorerst bei 5.
+- Beide Ebenen: „Als Datei speichern“ statt „JSON speichern“/„Binärdatei speichern“ (Tooltip nennt Format und Zweck), „Schlüsseltafel erstellen“, „Modern (empfohlen)“ und „Traditionell (historische Enigma)“. Profi hat im Kopf den Knopf „Einstellungen“; der Dialog ist nicht mehr nur über die Walzenstellung erreichbar.
+- Neu: `js/ui-level.js` (ohne DOM) und `js/tests/ui-level-selftest.js` in `run-all.sh`.
+- Cache-Bust `styles.css?v=69` / `js/app.js?v=69` / i18n `?v=21`, Icon `assets/icon.png?v=69` (neues Logo). Cipher-Kern, Formate und Speicherstruktur unverändert. Nicht hochgeladen.
+
 ## 1.0 (Revision 68) — lokal, 14. November 2026
 
 - Manuelle Ringstellung: der erste Buchstabe (Zusatzwalze) geht in die Maschine, nicht nur in Anzeige und Export.

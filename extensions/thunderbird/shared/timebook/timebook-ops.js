@@ -46,10 +46,11 @@ export function formatCountdownClock(ms) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+/** Prüfwort einer gehärteten Tafel, gleich wie Web: erste 12 Hex-Zeichen als XXXX-XXXX-XXXX. */
 export function shortFingerprint(hex) {
-  const s = String(hex || '');
+  const s = String(hex || '').toUpperCase();
   if (s.length < 12) return s;
-  return `${s.slice(0, 8)}…${s.slice(-4)}`;
+  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
 }
 
 /**

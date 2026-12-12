@@ -25,4 +25,9 @@ Revision 67: Leere Tafeln sperren Ausgabe. Copy/Share bindet die angeklickte Nac
 
 Revision 68. Manuelle Ringstellung: der erste Buchstabe ist die Zusatzwalze und wird mitgerechnet. Verschlüsselung und Prüfgruppe lesen denselben Wert. Wer eine ältere Nachricht nicht mehr lesen kann, setzt den ersten Buchstaben auf den damals gespeicherten Wert, meist E. Keine stille Anpassung. Schlüsseltafel, Schlüssel-QR, Timebook und Grundstellung waren nicht betroffen.
 
-Version 1.0 (Revision 68). Spezifikation: crypto-spec-modern-v3.md
+
+Revision 70: Lückenfüller-Tripel neuer Tafeln und Zufallsschlüssel werden gegen die bekannte Kurzperiodenklasse geprüft (`V3_WEAK_CYCLE_CLASS_V1`); schwache Züge werden als Ganzes neu gezogen, nach 64 Versuchen ohne Ausgabe abgebrochen. Ein Replay in derselben Sitzung ist nur ein Hinweis.
+
+Revision 69: Ansicht „Einfach | Profi“ mit Kontaktgruppen, Prüfwort und einem Tafel-Dialog; Kurier und Traditionell bleiben in Profi.
+
+Version 1.0 (Revision 70). Spezifikation: crypto-spec-modern-v3.md

@@ -27,7 +27,9 @@ tree**: `README.md`, `CONTRIBUTING.md`, `docs/architecture.md`,
 - Do not add Thunderbird `modern-session.js` as unused file.
 - Do not call `navigator.storage.persist()`.
 - Cipher changes require golden vectors (`scripts/test.sh`) and explicit user
-  intent. Fingerprint `909cc1f35c98789c`.
+  intent. Live fingerprint `f33e7ccb0d778175` (Web revision 70, laboratory
+  target T-009). The frozen Rev. 51/52 baseline `909cc1f35c98789c` (T-001)
+  stays valid for its own campaigns.
 - `git commit -s` (DCO). No push unless asked.
 
 ## Commands in this tree

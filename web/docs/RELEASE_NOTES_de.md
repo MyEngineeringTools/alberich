@@ -1,17 +1,21 @@
 # Alberich Web – Release Notes (Deutsch)
 
-**Aktuell: 1.0 (Revision 68)** — folgt Revision 67. Lokal, nicht hochgeladen.
+**Aktuell: 1.0 (Revision 70)** — folgt Revision 69. Host wird auf 70 umgestellt.
 
 | Plattform | Stand |
 |---|---|
-| **Web** | 1.0 (Revision 68), lokal |
-| **Android** | 1.0 (Revision 33), `versionCode` 33, lokal |
-| **Companion** | 1.0.25 |
-| **Thunderbird** | 1.0.18 |
+| **Web** | 1.0 (Revision 70) |
+| **Android** | 1.0 (Revision 38), `versionCode` 38 |
+| **Companion** | 1.0.27 |
+| **Thunderbird** | 1.0.20 |
 
 What’s new kurz: [`whatsnew-de.txt`](whatsnew-de.txt)  
 Ausführlich: [`whatsnew-long-de.txt`](whatsnew-long-de.txt)  
 X: [`promo-x-de.txt`](promo-x-de.txt)
+
+Revision 70: Neue Lückenfüller-Tripel werden gegen die bekannte Kurzperiodenklasse geprüft (`V3_WEAK_CYCLE_CLASS_V1`): ein schwaches Tripel wird als Ganzes neu gezogen, höchstens 64 Versuche, danach entsteht ohne Schlüsselmaterial kein Geheimtext. Von Hand eingegebene Kerben, importierte Tafeln und bestehende Sprüche bleiben unverändert lesbar. Eine in derselben Sitzung schon gelesene Nachricht wird nur noch als Hinweis gemeldet; der Klartext bleibt verfügbar. Rechenkern, MAC, HKDF und Telegrammformat unverändert.
+
+Revision 69: Ansicht „Einfach | Profi“. Einfach zeigt Kontaktgruppe, Status der Schlüsseltafel, Verschlüsseln/Entschlüsseln und den Tafel-Dialog; Kurier, historische Enigma und alle Walzenoptionen bleiben in Profi. Bis zu zehn Kontaktgruppen.
 
 Revision 68: Die manuelle Ringstellung übernimmt den ersten Buchstaben für die Zusatzwalze. Anzeige, Export, Prüfgruppe und Maschine nutzen denselben Wert. Ältere Nachrichten mit stillem anderem ersten Buchstaben (meist E) brauchen diesen Buchstaben. Schlüsseltafel und Schlüssel-QR waren nicht betroffen.
 

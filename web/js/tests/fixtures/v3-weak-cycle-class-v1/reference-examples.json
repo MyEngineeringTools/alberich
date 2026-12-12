@@ -1,0 +1,166 @@
+{
+  "rule": "V3_WEAK_CYCLE_CLASS_V1",
+  "maxWeakPeriod": 4096,
+  "examples": [
+    {
+      "id": "W1",
+      "source": "EXP-062 public ledger, configurationIndex 60",
+      "notches": {
+        "left": "ABDEGHJOQ",
+        "middle": "CEIMQTVWZ",
+        "right": "ABDELORUX"
+      },
+      "fiveStartClass": true,
+      "verdict": "WEAK",
+      "minFullPeriod": 2704,
+      "cycleCount": 10,
+      "shortStarts": 17576,
+      "shortStartsTransientLe1024": 17576,
+      "note": "Fünfstartklasse; jede Startlage kurz / five-start class; every start short"
+    },
+    {
+      "id": "W2",
+      "source": "EXP-062 public ledger, configurationIndex 120",
+      "notches": {
+        "left": "CDHKLMNTY",
+        "middle": "CIJMOPQTY",
+        "right": "JKPSTWX"
+      },
+      "fiveStartClass": true,
+      "verdict": "WEAK",
+      "minFullPeriod": 4056,
+      "cycleCount": 6,
+      "shortStarts": 17576,
+      "shortStartsTransientLe1024": 17576,
+      "note": "Fünfstartklasse, Periode 4056 knapp unter der Grenze / period 4056 just below the limit"
+    },
+    {
+      "id": "W3",
+      "source": "EXP-062 public ledger, configurationIndex 3830",
+      "notches": {
+        "left": "AGJMQRSVY",
+        "middle": "ADGLMNPQZ",
+        "right": "DEFNVXY"
+      },
+      "fiveStartClass": true,
+      "verdict": "WEAK",
+      "minFullPeriod": 4056,
+      "cycleCount": 2,
+      "shortStarts": 12428,
+      "shortStartsTransientLe1024": 12428,
+      "note": "Fünfstartklasse, nur 12428/17576 Startlagen kurz / only 12428/17576 starts short"
+    },
+    {
+      "id": "W4",
+      "source": "EXP-062 public ledger, configurationIndex 10523",
+      "notches": {
+        "left": "ABDELNWXY",
+        "middle": "BFKPQTV",
+        "right": "BEKMRSWXZ"
+      },
+      "fiveStartClass": true,
+      "verdict": "WEAK",
+      "minFullPeriod": 4004,
+      "cycleCount": 1,
+      "shortStarts": 17576,
+      "shortStartsTransientLe1024": 17576,
+      "note": "kurzer Zyklus mit Thin-Lift 2 / short cycle with Thin lift 2"
+    },
+    {
+      "id": "W5",
+      "source": "EXP-062 public ledger, configurationIndex 4169",
+      "notches": {
+        "left": "ITUVWYZ",
+        "middle": "GHMNSUXYZ",
+        "right": "FGKLNPUWZ"
+      },
+      "fiveStartClass": false,
+      "verdict": "WEAK",
+      "minFullPeriod": 3380,
+      "cycleCount": 2,
+      "shortStarts": 3328,
+      "shortStartsTransientLe1024": 3328,
+      "note": "WEAK ohne Fünfstartklasse: 3328/17576 Startlagen kurz / WEAK outside class: 3328 short starts"
+    },
+    {
+      "id": "W6",
+      "source": "EXP-062 public ledger, configurationIndex 166",
+      "notches": {
+        "left": "AFHOPRX",
+        "middle": "CEFHNOUVW",
+        "right": "ABEFKMSUY"
+      },
+      "fiveStartClass": false,
+      "verdict": "WEAK",
+      "minFullPeriod": 3718,
+      "cycleCount": 1,
+      "shortStarts": 17576,
+      "shortStartsTransientLe1024": 10291,
+      "note": "WEAK ohne Fünfstartklasse: alle Perioden kurz, Transiente > 1024 / all periods short, transient > 1024"
+    },
+    {
+      "id": "O1",
+      "source": "EXP-062 public ledger, configurationIndex 5019",
+      "notches": {
+        "left": "FITUVWX",
+        "middle": "DFHLPTV",
+        "right": "ADFMQSVWX"
+      },
+      "fiveStartClass": false,
+      "verdict": "OK",
+      "minFullPeriod": 4212,
+      "cycleCount": 1,
+      "shortStarts": 0,
+      "shortStartsTransientLe1024": 0,
+      "note": "OK, kleinste Periode 4212 knapp über der Grenze / smallest period 4212 just above the limit"
+    },
+    {
+      "id": "O2",
+      "source": "EXP-062 public ledger, configurationIndex 0",
+      "notches": {
+        "left": "BDGHNPQRX",
+        "middle": "GLRXY",
+        "right": "FJLORSZ"
+      },
+      "fiveStartClass": false,
+      "verdict": "OK",
+      "minFullPeriod": 22308,
+      "cycleCount": 3,
+      "shortStarts": 0,
+      "shortStartsTransientLe1024": 0,
+      "note": "OK, typisch / typical"
+    },
+    {
+      "id": "O3",
+      "source": "EXP-062 public ledger, configurationIndex 7",
+      "notches": {
+        "left": "ABHKLOVXY",
+        "middle": "DINSY",
+        "right": "CDEGJNT"
+      },
+      "fiveStartClass": false,
+      "verdict": "OK",
+      "minFullPeriod": 183872,
+      "cycleCount": 1,
+      "shortStarts": 0,
+      "shortStartsTransientLe1024": 0,
+      "note": "OK, lange Periode / long period"
+    },
+    {
+      "id": "O4",
+      "source": "laboratory default",
+      "notches": {
+        "left": "AFLRX",
+        "middle": "BEIMQUY",
+        "right": "CDHKNPSVZ"
+      },
+      "fiveStartClass": null,
+      "verdict": "OK",
+      "minFullPeriod": 22308,
+      "cycleCount": 7,
+      "shortStarts": 0,
+      "shortStartsTransientLe1024": 0,
+      "note": "Labor-Standardkerben (adapters/alberich/machine.py) / laboratory default notches"
+    }
+  ]
+}

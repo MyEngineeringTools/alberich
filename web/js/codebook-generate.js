@@ -24,7 +24,8 @@ import {
   usesPermutationEndwalze,
 } from './endwalze-policy.js';
 import { cryptoRandomInt } from './secure-random.js';
-import { generateEndwalzeWiring, generateLueckenfueller } from './modern-v3.js';
+import { generateEndwalzeWiring } from './modern-v3.js';
+import { generateCheckedLueckenfueller } from './v3-weak-cycle-class.js';
 import { takeUniqueFullKey } from './full-key-fingerprint.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -146,7 +147,8 @@ function generateDay(year, month, day, draw, policy) {
 
   if (usesPermutationEndwalze(policy)) {
     entry.endwalzeWiring = generateEndwalzeWiring(draw.nextInt);
-    entry.lueckenfueller = generateLueckenfueller(draw.nextInt);
+    // V3_WEAK_CYCLE_CLASS_V1: bei WEAK das ganze Tripel neu ziehen (fail-closed nach 64 Versuchen).
+    entry.lueckenfueller = generateCheckedLueckenfueller(draw.nextInt);
     return entry;
   }
 

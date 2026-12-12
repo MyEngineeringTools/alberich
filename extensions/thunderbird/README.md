@@ -6,7 +6,7 @@ Begleitet [alberich.pro](https://alberich.pro): JSON-Tagesschlüssel und V3 geh�
 
 | | |
 |---|---|
-| **Version** | 1.0.19 |
+| **Version** | 1.0.20 |
 | **Add-on-Name** | Alberich Mail Companion |
 | **Extension-Ordner** | `thunderbird/` |
 | **ID** | `alberich-mail@alberich.pro` |
@@ -38,7 +38,7 @@ Nach einem Thunderbird-Neustart ist ein temporäres Add-on wieder weg – erneut
 ./pack-xpi.sh
 ```
 
-Ausgabe: `dist/alberich-mail-companion-1.0.16.xpi`  
+Ausgabe: `dist/alberich-mail-companion-1.0.20.xpi`  
 Nicht den Ordner `thunderbird/` per Hand zippen. Reviewer: Demo-Tafel unter **Info → Demo-Tafel laden**.
 
 ## Bedienung (kurz)

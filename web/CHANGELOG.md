@@ -2,6 +2,12 @@
 
 Format: Version **X.Y (Revision N)**
 
+## 1.0 (Revision 70) — lokal, 12. Dezember 2026
+
+- **`V3_WEAK_CYCLE_CLASS_V1`** (Generatorregel V1, kein Protokollwechsel): Jedes neu gezogene Lückenfüller-Tripel (Monatstafel, V3 gehärtet, „Zufällig“, Endwalze ohne gültige Kerben) wird geprüft. Ein `WEAK`-Tripel (kleinste Vierwalzenperiode ≤ 4096) wird als Ganzes neu gezogen, höchstens 64 Versuche, dann fail-closed (`modern.weakCycleExhausted`, DE/EN). Von Hand eingegebene Kerben, Import, Ver- und Entschlüsseln prüfen nicht; alte Tafeln bleiben gültig. Neu: `js/v3-weak-cycle-class.js` und `js/tests/v3-weak-cycle-class-selftest.js` (2000 Laborvektoren, Referenzbeispiele, Abbruch, alte `WEAK`-Tafeln) in `run-all.sh`. Golden-Hashes in `reference/cbqr2-golden.json` und der Timebook-Fingerprint März 2026 neu erzeugt, identisch mit Android.
+- **Replay nur noch als Hinweis** (kein Protokollwechsel): Eine bereits in dieser Sitzung entschlüsselte Message-ID wird nicht mehr blockiert. Der Klartext kommt wie gewünscht, dazu erscheint eine Info-Zeile (Profi: `modern.replay`, Einfach: Alltagstext). Der Sitzungscache (max. 512, nur RAM) wird jetzt auch im Tafelpfad „V3 gehärtet“ verwendet. Eigenes letztes Telegramm und derselbe Text im Feld zählen weiter nicht als Wiederholung. `js/modern-v3.js` liefert dafür `replayed` statt eines Fehlers; Schrittregel, MAC, HKDF und Formate unverändert. Tests in `modern-v3-selftest.js` und `timebook-selftest.js` angepasst.
+- Revisionssprung **69 → 70**: Die beiden Punkte oben lagen am 12.12. bereits im Quellbaum, aber noch unter der 69er-Kennung. Oberfläche (Einfach | Profi), Tafeln, Formate und Cipher-Kern unverändert. Cache-Bust `styles.css?v=70` / `js/app.js?v=70` / i18n `?v=22`, Icon `assets/icon.png?v=70`. Nicht hochgeladen.
+
 ## 1.0 (Revision 69) — lokal, 6. Dezember 2026
 
 - Neuer Regler **Einfach | Profi** oben rechts. Erstbesuch startet in Einfach. Wer schon Einstellungen hat, bleibt in Profi und bekommt einmal einen Hinweis. Die Wahl wird gespeichert, `?simple` und `?pro` setzen sie per Link.

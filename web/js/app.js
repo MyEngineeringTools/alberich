@@ -79,7 +79,7 @@ import {
   clearAllNetworkSheets,
   sanitizeNetworkName,
 } from './networks.js';
-import { getLocale, initI18n, localizeError, setLocale, t } from './i18n/index.js?v=21';
+import { getLocale, initI18n, localizeError, setLocale, t } from './i18n/index.js?v=22';
 import {
   UI_LEVEL,
   errorKeyForLevel,
@@ -88,7 +88,7 @@ import {
   resolveInitialUiLevel,
   simpleKeyStatus,
   uiLevelFromSearch,
-} from './ui-level.js?v=69';
+} from './ui-level.js?v=70';
 import {
   getModeProfileId,
   isModern,
@@ -108,7 +108,6 @@ import {
   ReplayCache,
   generateEndwalzeWiring,
   resolveV3Epoch,
-  generateLueckenfueller,
   isV3Telegram,
   modernV3DecryptPayload,
   modernV3EncryptPayload,
@@ -116,6 +115,7 @@ import {
   validateEndwalzeWiring,
   validateLueckenfueller,
 } from './modern-v3.js';
+import { V3_WEAK_CYCLE_EXHAUSTED, generateCheckedLueckenfueller } from './v3-weak-cycle-class.js';
 import {
   pick,
   randomDoraEditablePairs,
@@ -175,7 +175,7 @@ let slotTickTimer = 0;
 let lastRotorDisplaySlotId = '';
 
 const STORAGE_KEY = 'alberich-web-settings-v1';
-const VERSION = '1.0 (Revision 69)';
+const VERSION = '1.0 (Revision 70)';
 /** Replaced by scripts/release.sh in the packaged web zip. */
 const BUILD_COMMIT = 'unpublished';
 const PROTOCOL_LABEL = 'Modern V3';
@@ -304,6 +304,8 @@ let qrScanPurpose = 'codebook';
 let lastHeaderGroup = '';
 /** Modern: Fehlercode bei Konfiguration (z. B. zu wenige Stecker) */
 let lastModernCryptoError = /** @type {string | null} */ (null);
+/** Modern: Nachricht wurde in dieser Sitzung schon einmal entschlüsselt (nur Info). */
+let lastModernReplayNotice = false;
 let lastModernPlugCount = 0;
 /**
  * Session-Spruchschlüssel für die aktuelle Modern-Klartextnachricht
@@ -388,7 +390,7 @@ function cacheElements() {
     'btnMainTraditional', 'btnMainModern',
     'modeHint', 'modeInfoDetails', 'modeInfoBody',
     'traditionalProcedureBar', 'procedureAutoHint', 'charsetLine',
-    'modernCryptoError', 'modernFeaturePanel',
+    'modernCryptoError', 'modernReplayInfo', 'modernFeaturePanel',
     'modernAutoKeyStatus', 'modernEndwalzeNote',
     'lueckenfuellerBlock', 'lueckenfuellerBadge', 'btnToggleNotches', 'lueckenfuellerNotches',
     'directionBar', 'modernSessionBar', 'btnCopyModernSession',
@@ -1002,11 +1004,12 @@ async function onGenerateCodebook() {
     }
   } catch (err) {
     const msg = String(err && err.message ? err.message : err);
-    showToast(
-      msg.includes('Unable to generate secure') || msg.includes('Unable to generate unique')
-        ? t('modern.endwalzeGenerateFailed')
-        : t('toast.codebookGenerateFailed'),
-    );
+    let toastKey = 'toast.codebookGenerateFailed';
+    if (msg === V3_WEAK_CYCLE_EXHAUSTED) toastKey = V3_WEAK_CYCLE_EXHAUSTED;
+    else if (msg.includes('Unable to generate secure') || msg.includes('Unable to generate unique')) {
+      toastKey = 'modern.endwalzeGenerateFailed';
+    }
+    showToast(t(toastKey));
   } finally {
     if (btn) btn.disabled = false;
     if (status) status.hidden = true;
@@ -3030,6 +3033,7 @@ async function processTextModernEncryptTimebook(plainText) {
 }
 
 async function processTextModernEncrypt(plainText) {
+  lastModernReplayNotice = false;
   if (state.keySource === 'codebook' && !state.codebookSheet) {
     lastModernCryptoError = 'modern.noCodebook';
     return '';
@@ -3120,6 +3124,7 @@ async function processTextModernEncrypt(plainText) {
 async function processTextModernDecryptTimebook(cipherLetters) {
   const book = state.codebookSheet;
   const current = getSlotForTimestamp(Date.now(), book.timeProfile);
+  const skipReplay = cipherLetters === lastOutgoingCipher || cipherLetters === lastDecryptedCipher;
   const found = await decryptTimebookTelegram({
     timebook: book,
     cipherLetters,
@@ -3127,16 +3132,20 @@ async function processTextModernDecryptTimebook(cipherLetters) {
     networkContext: book.networkContext,
     engine,
     configure: (code, key) => configureEngineFromFullKey(key, code),
+    replayCache: skipReplay ? null : replayCache,
   });
   if (found.status === MAC_SEARCH.AMBIGUOUS_KEY_MATCH) {
     lastModernCryptoError = 'modern.ambiguousKey';
+    lastModernReplayNotice = false;
     return '';
   }
   if (found.status !== MAC_SEARCH.MATCH || !found.result?.ok) {
     lastModernCryptoError = found.error === 'modern.v3TooShort' ? null : 'modern.noKeyMatch';
+    lastModernReplayNotice = false;
     return '';
   }
   lastModernCryptoError = null;
+  lastModernReplayNotice = found.result.replayed === true;
   lastDecryptedCipher = cipherLetters;
   lastHeaderGroup = found.result.header;
   lastModernResolvedKey = found.result.messageKey;
@@ -3146,6 +3155,7 @@ async function processTextModernDecryptTimebook(cipherLetters) {
 }
 
 async function processTextModernDecrypt(cipherLetters) {
+  lastModernReplayNotice = false;
   if (state.keySource === 'codebook' && !state.codebookSheet) {
     lastModernCryptoError = 'modern.noCodebook';
     return '';
@@ -3197,6 +3207,7 @@ async function processTextModernDecrypt(cipherLetters) {
     return '';
   }
     lastModernCryptoError = null;
+    lastModernReplayNotice = result.replayed === true;
     lastDecryptedCipher = clean;
     lastHeaderGroup = result.header;
     lastModernResolvedKey = result.messageKey;
@@ -3332,11 +3343,21 @@ function applyManualEndwalzeWiring(raw, opts = {}) {
       : t(checked.error || 'modern.endwalzeInvalid');
   }
   if (!checked.ok && !opts.force) return;
-  const notchesOk = validateLueckenfueller(state.lueckenfueller).ok;
+  // Vorhandene (auch von Hand eingegebene) Lückenfüller bleiben ungeprüft;
+  // nur ein neu gezogenes Tripel läuft durch V3_WEAK_CYCLE_CLASS_V1.
+  let lueckenfueller = state.lueckenfueller;
+  if (!validateLueckenfueller(lueckenfueller).ok) {
+    try {
+      lueckenfueller = generateCheckedLueckenfueller();
+    } catch {
+      showToast(t(V3_WEAK_CYCLE_EXHAUSTED));
+      return;
+    }
+  }
   updateSetting({
     modernProtocol: 'v3',
     endwalzeWiring: checked.ok ? checked.wiring : cleaned,
-    lueckenfueller: notchesOk ? state.lueckenfueller : generateLueckenfueller(),
+    lueckenfueller,
   });
 }
 
@@ -3763,9 +3784,12 @@ function randomizeSettings() {
   if (v3Random) {
     try {
       endwalzeWiring = generateEndwalzeWiring();
-      lueckenfueller = generateLueckenfueller();
-    } catch {
-      showToast(t('modern.endwalzeGenerateFailed'));
+      // V3_WEAK_CYCLE_CLASS_V1: Zufallsschlüssel nie mit WEAK-Tripel.
+      lueckenfueller = generateCheckedLueckenfueller();
+    } catch (err) {
+      showToast(t(err?.message === V3_WEAK_CYCLE_EXHAUSTED
+        ? V3_WEAK_CYCLE_EXHAUSTED
+        : 'modern.endwalzeGenerateFailed'));
       return;
     }
   }
@@ -4630,6 +4654,16 @@ function renderMessageKeyUi() {
     } else {
       els.modernCryptoError.hidden = true;
       els.modernCryptoError.textContent = '';
+    }
+  }
+
+  if (els.modernReplayInfo) {
+    if (modern && lastModernReplayNotice && !lastModernCryptoError) {
+      els.modernReplayInfo.hidden = false;
+      els.modernReplayInfo.textContent = t(errorKeyForLevel('modern.replay', uiLevel));
+    } else {
+      els.modernReplayInfo.hidden = true;
+      els.modernReplayInfo.textContent = '';
     }
   }
 

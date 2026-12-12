@@ -78,7 +78,7 @@ export default {
     'Kerben stehen auf der Monatstafel. Anzahl aus {5, 7, 9}, Positionen sichtbar, nicht abgeleitet.',
   'modern.endwalzeWiringLine': 'Endwalze · {wiring}',
   'modern.macFailed': 'Prüfgruppe ungültig — Telegramm verworfen, kein Klartext.',
-  'modern.replay': 'Diese Message-ID wurde in dieser Sitzung schon empfangen.',
+  'modern.replay': 'Diese Nachricht wurde in dieser Sitzung schon einmal entschlüsselt.',
   'modern.v3CipherOnLegacy': 'Modern-V3-Telegramm (ALBV) passt nicht zu einer Legacy-Tafel.',
   'modern.legacyCipherOnV3': 'Legacy-Modern-Geheimtext — diese Tafel/Sitzung ist V3.',
   'modern.v3TooShort': 'V3-Telegramm zu kurz (Stempel, Kopf, Message-ID, Prüfgruppe).',
@@ -92,6 +92,8 @@ export default {
   'modern.endwalzeInvolutory': 'Endwalze darf in V3 nicht involutorisch sein.',
   'modern.endwalzeGenerateFailed':
     'Sichere nicht-involutorische Endwalze konnte nicht erzeugt werden. Kein Schlüsselmaterial übernommen.',
+  'modern.weakCycleExhausted':
+    'Kein zulässiger Lückenfüller-Satz gefunden (V3_WEAK_CYCLE_CLASS_V1, 64 Versuche). Kein Schlüsselmaterial übernommen.',
   'modern.securityStateFailed':
     'Verschlüsselung nicht möglich. Der lokale Sicherheitsstatus konnte nicht zuverlässig gespeichert werden.',
   'modern.timeRollbackBlocked':

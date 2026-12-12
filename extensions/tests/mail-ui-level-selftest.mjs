@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Christian Peter Kaiser
  * SPDX-License-Identifier: AGPL-3.0-only
  *
- * Selbsttest Ansicht Einfach | Profi (Mail Companion 1.0.19).
+ * Selbsttest Ansicht Einfach | Profi (Mail Companion 1.0.20).
  * Aufruf: node tests/ui-level-selftest.mjs   (liegt außerhalb des XPI)
  */
 import assert from 'node:assert/strict';

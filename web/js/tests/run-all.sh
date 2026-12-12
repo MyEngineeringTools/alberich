@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 node js/tests/modern-crypto-selftest.js
 node js/tests/modern-v3-selftest.js
+node js/tests/v3-weak-cycle-class-selftest.js
 node js/tests/codebook-selftest.js
 node js/tests/courier-qr-selftest.js
 node js/tests/secure-random-selftest.mjs

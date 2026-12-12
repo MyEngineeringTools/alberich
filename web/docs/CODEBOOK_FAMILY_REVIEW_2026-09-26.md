@@ -33,8 +33,9 @@ Kein Cipher-/Codec-/Keygen-Eingriff, keine Dependency, keine Änderung von
 
 ## Reproduktion und Grenzen
 
-Die Pixel- und Browserprotokolle liegen nicht in diesem Repository.
-Familien-Kurzanleitung in diesem Baum: [FAMILY_CODEBOOK_QUICKSTART.md](FAMILY_CODEBOOK_QUICKSTART.md).
+[Ausführlicher Pixel/Web-Bericht](/home/christian/AndroidStudioProjects/AlberichNKB/docs/CODEBOOK_WEB_PIXEL_TEST_2026-09-26.md),
+[Browserprozedur](/home/christian/AndroidStudioProjects/AlberichNKB/tools/testing/README.md),
+[Familien-Kurzanleitung](/home/christian/AndroidStudioProjects/AlberichNKB/docs/FAMILY_CODEBOOK_QUICKSTART.md).
 Die Browserprozedur verwendet vorhandenes Playwright/Chromium, keine neue Projektabhängigkeit.
 
 Ein persistentes Testprofil lieferte ältere Skripte; finale Nachweise nutzen frische

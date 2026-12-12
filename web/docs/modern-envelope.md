@@ -66,8 +66,9 @@ single-letter forgeries as other valid plaintext).
 `ALBERICH-ALB3-AUTH`, `info` `pruefgruppe-v1`). The rotors never see it.
 
 **Replay**: in-session cache `epoch|messageId`, max 512. Same ID again
-in this session → no plaintext. No cloud book. Your own last telegram
-and re-processing the same field are not treated as replay.
+in this session → the UI shows an info note, but the plaintext is still
+returned (no blocking; decision 12.12.2026). No cloud book. Your own last
+telegram and re-processing the same field are not treated as replay.
 
 The rotor hides text from anyone without the sheet. HMAC stops unnoticed
 edits. HKDF separates keys. Replay is session-only.

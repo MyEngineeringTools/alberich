@@ -1,13 +1,13 @@
 {
   "protocol": "V3 cascade (future option)",
-  "algorithmRevision": "modern-v3-rev65-double-step",
+  "algorithmRevision": "modern-v3-rev70-double-step",
   "stepRule": "cascade",
   "current": false,
   "status": "NOT CURRENT MODERN V3",
   "note": "nextV3PositionsCascade is not wired into CipherEngine.step(). Live is double-step.",
   "script": "research/state-graph.mjs",
-  "generatedAt": "2026-08-21T15:44:53+02:00",
-  "algorithmSourceCommit": "31cfab5c391f3640568b78781ca13583873f8963",
+  "generatedAt": "2026-09-04T18:13:19+02:00",
+  "algorithmSourceCommit": "7eeb2ffd0d49c04b20b52934c25aca1e2f60eddf",
   "invertibility": {
     "samples": 27,
     "allInvertible": true

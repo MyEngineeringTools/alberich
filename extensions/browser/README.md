@@ -3,7 +3,7 @@
 Schlanke Companion-Extension für [alberich.pro](https://alberich.pro) – **nur Modern-Modus**.
 
 - Lokal · Ansicht Einfach | Profi · JSON-Tafel · V3 gehärtet (`.alb3cb2`) · Demo-Tafel (Profi → Hilfe) · Seitenleiste · Kontextmenü · DE|EN
-- Version **1.0.26** (Chrome / Edge / Firefox) — folgt 1.0.25; Einfach | Profi wie Web 69
+- Version **1.0.27** (Chrome / Edge / Firefox) — folgt 1.0.26 (lokal); Einfach | Profi wie Web 70
 
 ## Struktur
 

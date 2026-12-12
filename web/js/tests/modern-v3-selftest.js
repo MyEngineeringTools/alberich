@@ -352,7 +352,9 @@ assert(base26v2ToUtf8('ABC').ok === false, 'v2 invalid length rejected');
     dayConfig: DAY,
     replayCache: cache,
   });
-  assert(first.ok && !second.ok && second.error === 'modern.replay', 'replay cache rejects second delivery');
+  assert(first.ok && second.ok, 'replay cache no longer blocks the second delivery');
+  assert(first.replayed === false && second.replayed === true, 'second delivery is flagged as replay');
+  assert(first.plainText === second.plainText, 'plaintext stays available on replay');
 }
 
 {

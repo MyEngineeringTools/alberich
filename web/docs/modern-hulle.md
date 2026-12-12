@@ -67,8 +67,9 @@ Ein-Buchstaben-Fälschungen als anderer Klartext durch).
 ihn nicht.
 
 **Replay**: Sitzungscache `Tag|Message-ID`, max. 512. Dieselbe ID in
-derselben Sitzung → kein Klartext. Kein Cloud-Buch. Eigenes letztes
-Telegramm und dasselbe Feld nochmal zählen nicht als Replay.
+derselben Sitzung → die Oberfläche zeigt einen Hinweis, der Klartext
+kommt trotzdem (keine Sperre; Entscheidung 12.12.2026). Kein Cloud-Buch.
+Eigenes letztes Telegramm und dasselbe Feld nochmal zählen nicht als Replay.
 
 Walze verbirgt den Text ohne Tafel. HMAC verhindert unbemerktes Ändern.
 HKDF trennt die Schlüssel. Replay ist nur Sitzung.

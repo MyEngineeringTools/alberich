@@ -1,5 +1,15 @@
 # Changelog – Alberich Companion (Chrome / Edge / Firefox)
 
+## 1.0.27
+
+- Versionsspiegel zur Web-Revision 70 (12.12.2026). Keine Funktionsänderung gegenüber 1.0.26: Oberfläche Einfach | Profi, Tafel-Import (`.alb3cb2`/JSON), Nachrichtenformat und Cipher-Kern unverändert.
+- `codebook-generate.js` gibt es im Companion nicht. `modern-v3.js` bleibt auf dem Stand von 1.0.26: Ein Replay einer bereits in der Sitzung gelesenen Nachricht ist hier weiter ein Fehler (`modern.replay`), im Web seit Revision 70 nur noch ein Hinweis. Rundtest Web 70 ↔ Browser offen.
+- Store-Texte nennen jetzt Web-Revision 70.
+
+Chrome, Edge, Firefox.
+
+Folgt der lokalen **1.0.26** (nie hochgeladen); öffentlich bleibt **1.0.25**.
+
 ## 1.0.26
 
 - **Ansicht „Einfach | Profi“** wie Web-Revision 69 und Mail Companion 1.0.19. Regler oben in der Seitenleiste, gespeichert als `alberichCompanion.uiLevel`. Erstinstallation → Einfach; vorhandene Tafel oder Kurier ohne Wahl → Profi mit einmaligem Hinweis.

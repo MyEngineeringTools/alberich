@@ -4,8 +4,8 @@
  * Schlanke i18n-Schicht für Alberich Web (DE / EN).
  * Auto-Locale aus Browser + manuelle Wahl + localStorage.
  */
-import de from './de.js?v=21';
-import en from './en.js?v=21';
+import de from './de.js?v=22';
+import en from './en.js?v=22';
 
 const STORAGE_KEY = 'alberich-locale';
 const catalogs = { de, en };

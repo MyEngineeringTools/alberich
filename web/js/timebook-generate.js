@@ -9,14 +9,19 @@
  * Duplicate policy: byte-identical full keys across the whole month are
  * discarded and fully regenerated (takeUniqueFullKey).
  *
- * Weak-Key-Rejection: BLOCKED / Laboratory (P0.4). Acceptance is structural
- * uniqueness only — do not add a placeholder weak-cycle filter here.
+ * Weak-key rejection: V3_WEAK_CYCLE_CLASS_V1, approved 12.12.2026 (generator
+ * rule V1, no protocol change). Scope: sheet generation (month sheet and V3
+ * hardened) and manual random keys; manually entered notches stay unchecked.
+ * Implemented (stage 2): every slot draws its notch triple with
+ * generateCheckedLueckenfueller (v3-weak-cycle-class.js), which redraws the
+ * whole triple while it is WEAK and fails closed after 64 attempts.
  */
 
 import { MAIN_ROTOR_IDS, THIN_ROTOR_IDS } from './cipher-data.js';
 import { SLOTS_PER_DAY, requireTimeProfile } from './alberich-key-time.js';
 import { takeUniqueFullKey } from './full-key-fingerprint.js';
-import { generateEndwalzeWiring, generateLueckenfueller } from './modern-v3.js';
+import { generateEndwalzeWiring } from './modern-v3.js';
+import { generateCheckedLueckenfueller } from './v3-weak-cycle-class.js';
 import { cryptoRandomInt } from './secure-random.js';
 import {
   KEY_TIME_REFERENCE,
@@ -73,7 +78,8 @@ export function generateIndependentV3Key(draw) {
     keyCode: d.fourLetters(),
     plugboard: randomPlugboard(d),
     endwalzeWiring: generateEndwalzeWiring(d.nextInt),
-    lueckenfueller: generateLueckenfueller(d.nextInt),
+    // V3_WEAK_CYCLE_CLASS_V1: redraw the whole triple while WEAK (fail-closed).
+    lueckenfueller: generateCheckedLueckenfueller(d.nextInt),
   };
 }
 

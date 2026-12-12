@@ -59,7 +59,7 @@ Zusätzlich zum bisherigen Modern-V3-Pfad:
 - CBQR2 + MUR für die Tafelverteilung
 
 Nicht behauptet: globale MK-Eindeutigkeit, mathematisch bewiesene
-Sicherheit, Weak-Cycle-Rejection (P0.4 bleibt Laboratory).
+Sicherheit. Weak-Cycle-Ablehnung (P0.4: `V3_WEAK_CYCLE_CLASS_V1`, freigegeben am 12.12.2026, in Stufe 2 eingebaut) gilt nur für neu erzeugte Lückenfüller-Tripel; manuell eingegebene Kerben, importierte Tafeln und bestehende Sprüche werden nicht geprüft.
 
 ## Gestohlener Geheimtext
 

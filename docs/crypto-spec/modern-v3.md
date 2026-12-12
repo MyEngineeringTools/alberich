@@ -1,6 +1,8 @@
 # Modern V3 — Spezifikation
 
-Stand: 17. August 2026. Normativ sind diese Datei plus die Selbsttests
+Stand: 12. Dezember 2026 (Erstfassung 17. August 2026). Quellrevisionen:
+Web Revision 70, Android Revision 38.
+Normativ sind diese Datei plus die Selbsttests
 und die Python-Referenz `reference/alberich_reference.py`.
 Research muss dieselbe Maschine messen:
 [research-baseline.md](research-baseline.md).
@@ -155,6 +157,8 @@ Tag = erste 12 Bytes als Big-Endian-Integer modulo 26^20 → 20 Buchstaben.
 Decrypt: **MAC zuerst**. Bei Fehler kein Klartext.
 
 Replay: optionaler Sitzungs-Cache `(epoch|messageId)`, max. 512, kein Cloud-State.
+Das dauerhafte Spruchschlüssel-Register beim Senden ist davon getrennt
+(Abschnitt „Spruchschlüssel-Register“).
 
 Netzkontext der ersten V3-Runde: fest `ALB` (nicht die lokale UUID — die
 hätten Sender und Empfänger nicht gemeinsam).
@@ -195,3 +199,106 @@ Nie: „248 Bit Keyspace = 248 Bit Security“. Formaler Beweis: keiner.
 Weiter 4 Buchstaben: vier Walzenlagen, inkl. mitlaufender Thin.
 Zusätzliche Entropie sitzt in der Message-ID, nicht in einer achten
 Walzenposition.
+
+## Spruchschlüssel-Register (lokal, pro Gerät)
+
+Das Register verhindert beim **Senden**, daß derselbe Spruchschlüssel unter
+demselben vollständigen V3-Schlüssel zweimal für neuen Geheimtext benutzt
+wird. Es ist Produktverhalten. Telegramm, Maschine, Prüfgruppe und
+Tafelformat bleiben unverändert. Die Reservierungen stehen nicht in der Tafel.
+
+- Eintrag: `(fullKeyFingerprint, messageKey)`. `fullKeyFingerprint` ist der
+  Fingerprint des vollständigen Schlüssels (64 Hexzeichen), `messageKey`
+  genau vier Buchstaben A–Z. Das Paar ist eindeutig.
+- Speicher: Web IndexedDB `alberich-security-v1`, Store
+  `message_key_reservations`. Android SQLite `alberich-security-v1.db`,
+  Tabelle `message_key_reservations`.
+- Senden: Der Spruchschlüssel wird zufällig gewürfelt und reserviert. Ist er
+  schon belegt, wird neu gewürfelt, höchstens 64 Versuche. Es gibt keine
+  Warnung; ein belegter Spruchschlüssel wird still ersetzt.
+- Fail-closed: Kann die Reservierung nicht gespeichert werden oder sind
+  64 Versuche erschöpft, entsteht kein Geheimtext
+  (`modern.securityStateFailed`).
+- Entschlüsseln reserviert nichts.
+- Reimport oder Löschen der Tafel setzt das Register nicht zurück.
+  `navigator.storage.persist()` wird nicht aufgerufen.
+- Gehärtete Tafeln: Beim Start einer Sendesession wird zusätzlich ein
+  Sende-Wasserzeichen je Tafel und Zeitprofil geführt. Ein Zeitrücksprung
+  blockiert nur neue Sendesessions (`modern.timeRollback`); Entschlüsseln
+  bleibt möglich.
+
+Grenzen:
+
+- Das Register gilt **pro Gerät und Speicher**. Andere Geräte und andere
+  Teilnehmer derselben Tafel haben ein eigenes Register. Es gibt keine
+  gruppenweite Eindeutigkeit.
+- Löschen der Websitedaten (Web) oder der App-Daten (Android) leert es. Das
+  wird nicht abgesichert.
+- In den Companions (Browser, Thunderbird) wird nur bei gehärteten Tafeln
+  reserviert. Beim Verschlüsseln mit einem Tagesschlüssel gibt es dort kein
+  Register.
+- Das Register schützt den Sender vor eigener Wiederverwendung. Es ist kein
+  Replay-Schutz für den Empfänger (dafür gibt es nur den Sitzungs-Cache).
+- Es ist keine Forward Secrecy und kein Sicherheitsbeweis.
+
+## Kurzperiodenklasse und V3_WEAK_CYCLE_CLASS_V1
+
+Das Labor hat eine eng definierte Fünfstart-Kurzperiodenklasse gefunden:
+Schlüssel, deren innerer Zustand sich ungewöhnlich schnell wiederholt. Nach
+dem Laborstand war sie nur mit sehr langem bekannten Klartext ausnutzbar
+(bis 4 096 bekannte Zeichen ohne Erfolg, bei 16 384 Zeichen 8 von 8).
+Gegenmaßnahme ist eine Ablehnung bei der Erzeugung. Die Schrittregel
+(Double-Step), das Telegrammformat und die Tafelformate ändern sich dadurch
+nicht.
+
+| Feld | Wert |
+|---|---|
+| Regel-ID | `V3_WEAK_CYCLE_CLASS_V1` |
+| Status | **freigegeben am 12.12.2026** |
+| Umsetzung | Stufe 2: in Web (`js/v3-weak-cycle-class.js`, Revision 70) und Android (`V3WeakCycleClassV1.kt`, Revision 38) eingebaut; live gilt die Regel erst nach Deployment bzw. App-Update. |
+| Art der Änderung | Generatorregel V1, kein Protokollwechsel |
+
+Eingabe und Regel:
+
+- Eingabe ist **nur das Lückenfüller-Tripel** (Kerben links, Mitte, rechts).
+  Walzenwahl, Ringe, Stecker, Endwalze, Thin-Walze, Grundstellung und
+  Spruchschlüssel gehen nicht ein.
+- Das Tripel ist `WEAK`, wenn der Schrittgraph über alle 26³ = 17 576
+  Stellungen von Links, Mitte und Rechts einen Zyklus mit einer
+  Vierwalzenperiode **≤ 4096** hat. Sonst ist es `OK`. Der Klassifikator liest
+  die Schrittregel nur und ändert sie nicht.
+- Eine andere Grenze, Eingabe oder ein anderes Ergebnis wäre eine neue
+  Regel mit neuem Namen. V1 bleibt dann als Referenz.
+
+Anwendung (freigegebener Umfang):
+
+- Geprüft wird nur bei **Neuerzeugung**: Tafel-Erzeugung (Monatstafel und
+  V3 gehärtet) und manuelle Zufallsschlüssel.
+- **Manuell eingegebene Kerben bleiben ungeprüft.**
+- Nicht geprüft wird beim Import, Laden, Ver- und Entschlüsseln und in den
+  Companions. Bestehende Tafeln und Sprüche bleiben gültig und lesbar.
+- Bei `WEAK` wird das ganze Tripel neu gezogen, nicht einzelne Kerben.
+  Höchstens 64 Versuche, danach bricht die Erzeugung ab (fail-closed). Ein
+  `WEAK`-Tripel wird nie ausgegeben.
+- Geseedete Testtafeln und ihre Golden-Hashes ändern sich dadurch. Das ist
+  erwartet und kein Protokollwechsel. Web und Android erzeugen sie
+  gleichzeitig neu.
+
+Laborbefund (Validierung EXP-082):
+
+- 0 Falsch-Negative auf 422 384 bekannten Klassenschlüsseln.
+- 0,296 % der Schlüssel außerhalb der Klasse werden ebenfalls abgelehnt.
+  Gesamtrate mit dem Web-Generator 7,31 %, im Mittel etwa 1,08 Ziehungen je
+  Tripel, Verlust im Schlüsselraum etwa 0,11 Bit.
+- Ein Durchlauf über 17 576 Zustände, etwa 0,2 ms je Prüfung.
+
+Grenzen:
+
+- V1 deckt genau die bestätigte Klasse ab. Perioden knapp über 4096 werden
+  nicht abgelehnt. Ob der Angriff dort mit noch längerem bekannten Klartext
+  greift, ist nicht getestet. Eine Ausweitung wäre eine neue Regel (V2).
+- `OK` ist keine Sicherheitsaussage. Es heißt nur: nicht in der bekannten
+  Kurzperiodenklasse.
+- Die Ablehnungsrate wurde für den Web-Generator gemessen. Der Kotlin-Generator
+  in Android ist derselbe Algorithmus, seine Verteilung wird bei der
+  Umsetzung nachgemessen.

@@ -143,6 +143,7 @@ Kein Legacy-Fallback, der die Prüfgruppe überspringt. Semantik unverändert
 (W4-Audit); Golden `PRUEF20 = EFRKEQMITQRCOGPDSZAL`.
 
 Replay: optionaler Sitzungs-Cache `(epoch|messageId)`, max. 512, kein Cloud-State.
+Wiederholung wird nur gemeldet, der Klartext bleibt verfügbar (Entscheidung 12.12.2026).
 
 Netzkontext der ersten V3-Runde: fest `ALB` (nicht die lokale UUID — die
 hätten Sender und Empfänger nicht gemeinsam).
@@ -259,7 +260,7 @@ Zuerst PRUEF20/MAC je Kandidat, Rotor-BODY erst nach genau einem PASS.
 Bestehende V3-Monatstafeln bleiben CBQR1; ein Adapter liest sie als
 `DAY_24H` / Slot 0, ohne das Original zu mutieren. 4-h-/1-h-Timebooks
 erzeugen jeden Slot mit einem eigenen CSPRNG-V3-Keygen; Deduplizierung
-über die ganze Tafel. Keine KDF/Seeds. P0.4 bleibt BLOCKED.
+über die ganze Tafel. Keine KDF/Seeds. P0.4: `V3_WEAK_CYCLE_CLASS_V1` (freigegeben am 12.12.2026, in Stufe 2 eingebaut): jedes neue Lückenfüller-Tripel wird geprüft und bei `WEAK` als Ganzes neu gezogen (höchstens 64 Versuche, dann fail-closed).
 
 `codebookFingerprint = SHA-256(ALB3-TIMEBOOK-ID-V1 … ordered slot fps)`.
 Nicht enthalten: Anzeigename, Netz-UI, generatedAt. `networkContext` ist
@@ -314,8 +315,9 @@ Gehärtete Tafeln (`ALB3_TIMEBOOK_V1`) liegen im normalen Web-Pfad:
   Keine sichtbare Transportwahl.
 - Scanner erkennt CBQR1 und CBQR2 ohne Vorauswahl. Import erst nach
   `TRANSFER_VALID` plus Bestätigung.
-- P0.4 Weak-cycle rejection: **BLOCKED / Laboratory**
-  (`pending validated production classifier`).
+- P0.4 Weak-Cycle-Ablehnung: `V3_WEAK_CYCLE_CLASS_V1`, **freigegeben am 12.12.2026**,
+  in Stufe 2 eingebaut (`js/v3-weak-cycle-class.js`; Monatstafel, V3 gehärtet,
+  manuelle Zufallsschlüssel). Generatorregel V1, kein Protokollwechsel.
 - `navigator.storage.persist()` wird nicht automatisch aufgerufen.
 - Cipher-Kern unverändert: `cipher-engine.js`, `modern-v3.js`,
   `modern-crypto.js`, `secure-random.js`.
@@ -338,7 +340,7 @@ vollständigem PASS wird die Tafel übernommen. Ein Fehler liefert
 V3: Rotor-IDs, eindeutige Hauptwalzen, Ringe/Grund A–Z×4, 10 disjunkte
 Steckerpaare ohne Selbststeckung, bijektive nicht-involutorische Endwalze,
 Lückenfüller {5,7,9} sortiert ohne Duplikate. Keine stille Reparatur,
-keine Weak-Key-Klassen (`P0.4` bleibt Laboratory).
+keine Weak-Key-Ablehnung beim Import oder Prüfen. `V3_WEAK_CYCLE_CLASS_V1` (`P0.4`, freigegeben am 12.12.2026, in Stufe 2 eingebaut) wirkt nur beim Erzeugen neuer Lückenfüller-Tripel; bestehende `WEAK`-Tafeln bleiben gültig.
 
 Legacy formatVersion 1/2: bisherige gültige Tafeln bleiben gültig. Dort
 besteht historisch eine enge Stecker-/Dora-Bereinigung (Nicht-A–Z streichen,

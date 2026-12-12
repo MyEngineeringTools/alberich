@@ -19,6 +19,12 @@ No tracking. No external analytics scripts.
 - Courier mode (`Kurier`) does not encrypt. It only moves letters and QR
   between an offline device and an online messenger.
 - This tree does not contain operational month sheets.
+- Message-key register: when sending, Alberich keeps a persistent local
+  register of (full-key fingerprint, message key) pairs. A message key that is
+  already registered is re-drawn (at most 64 attempts). If the register cannot
+  be written or the attempts run out, no ciphertext is produced (fail-closed).
+  Decrypting reserves nothing, and re-importing or deleting a sheet does not
+  reset the register.
 
 ## What we do not promise
 
@@ -26,6 +32,13 @@ No tracking. No external analytics scripts.
 - Authenticity stronger than the ~94-bit Prüfgruppe (HMAC-SHA-256 over
   HKDF-SHA-256)
 - Persistent replay protection (the cache is optional and in-session only)
+- Message-key uniqueness beyond one device: the register is per device and
+  storage. Other devices and other participants of the same sheet have their
+  own register, and deleting site data (web) or app data (Android) clears it.
+  In the companions (browser, Thunderbird) it is used for hardened sheets
+  only, not for daily keys. There is no group-wide uniqueness.
+- Automatic rejection of the known short-period key class in shipped
+  products (see below: approved, not implemented yet)
 - Protection of metadata (who talked to whom, when)
 - Safety of a seized offline device that still holds the sheet
 
@@ -45,9 +58,34 @@ ground. Changing only the ground changes the Prüfgruppe. A telegram
 from a build without `ground:` in `canonicalDayKey` will fail the MAC
 on this line.
 
+## Short-period key class
+
+The lab found a narrowly defined five-start short-period class of Modern V3
+keys. It depends only on the notch triple (left, middle, right). In the lab it
+was exploitable only with very long known plaintext (no success up to 4,096
+known characters, 8 of 8 at 16,384).
+
+- Rule: `V3_WEAK_CYCLE_CLASS_V1`. Input is the notch triple only. A triple is
+  weak if the stepping graph over all 26³ = 17,576 left/middle/right positions
+  has a cycle with a four-rotor period of at most 4096.
+- Status: **approved on 12 December 2026 and implemented** in the web and
+  Android generators (source as of 12 December 2026: web Revision 70,
+  Android Revision 38). This repository received the code with the 12 December 2026
+  sync; the rule applies to live builds only after deployment or app update.
+- Scope: newly generated keys only (month sheets, V3 hardened sheets,
+  manual random keys). Manually entered notches, imported sheets and existing
+  messages are not checked. A weak triple is re-drawn as a whole, at most 64
+  attempts, then generation fails closed.
+- Generator rule V1, not a protocol change: stepping rule, telegram format and
+  sheet formats stay as they are. Seeded test sheets and their golden hashes
+  change.
+- Limits: periods slightly above 4096 are not rejected, and `OK` is not a
+  security statement. A wider rule would be a new rule (V2) with its own attack
+  evidence.
+
 ## Supported versions
 
-Repository source line is in [VERSIONS](VERSIONS): web `1.0` (Revision 69), browser `1.0.26`, Mail Companion `1.0.19`; Android source is outside this tree. The hosted site may remain on its prior revision until separately deployed; this source update alone does not change the live service.
+Last updated: 12 December 2026. Repository source line is in [VERSIONS](VERSIONS): web `1.0` (Revision 70), browser `1.0.27`, Mail Companion `1.0.20`; Android source is outside this tree (current Android revision: 38, outside this repository). The hosted site may remain on its prior revision until separately deployed; this source update alone does not change the live service.
 
 ## Reporting
 

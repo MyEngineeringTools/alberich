@@ -1,6 +1,6 @@
 # Alberich Companion – Firefox
 
-Version **1.0.26**. Ansicht Einfach | Profi wie Web 69. V3 gehärtet: `.alb3cb2` laden, Slot folgt der Uhr (UTC+1). Tagesschlüssel weiter JSON. Erzeugen und Live-QR bleiben Web/Android.
+Version **1.0.27**. Ansicht Einfach | Profi wie Web 70. V3 gehärtet: `.alb3cb2` laden, Slot folgt der Uhr (UTC+1). Tagesschlüssel weiter JSON. Erzeugen und Live-QR bleiben Web/Android.
 
 ## Neu laden (nach jedem Fix)
 

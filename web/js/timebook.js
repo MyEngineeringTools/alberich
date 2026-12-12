@@ -14,7 +14,10 @@
  * immutable codebook identity. User-facing network names are UI. Neither
  * belongs in codebookFingerprint (W6 §14).
  *
- * Weak-Key-Rejection: BLOCKED / Laboratory (P0.4). No placeholder filter.
+ * Weak-key rejection: V3_WEAK_CYCLE_CLASS_V1, approved 12.12.2026 (generator
+ * rule V1, no protocol change). Implemented (stage 2) in
+ * v3-weak-cycle-class.js and called only by the generators. Validation and
+ * import here never classify notches: existing WEAK tables stay valid.
  */
 
 import {

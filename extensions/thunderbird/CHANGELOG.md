@@ -1,5 +1,13 @@
 # Changelog – Alberich Mail Companion
 
+## 1.0.20
+
+- Versionsspiegel zur Web-Revision 70 (12.12.2026). Keine Funktionsänderung gegenüber 1.0.19: Oberfläche Einfach | Profi, Tafel-Import (`.alb3cb2`/JSON), Nachrichtenformat und Cipher-Kern unverändert.
+- `codebook-generate.js` gibt es im XPI nicht. `modern-v3.js` bleibt auf dem Stand von 1.0.19: Ein Replay einer bereits gelesenen Nachricht ist hier weiter ein Fehler (`modern.replay`), im Web seit Revision 70 nur noch ein Hinweis. Rundtest Web 70 ↔ TB offen.
+- Store-Texte nennen jetzt Web-Revision 70.
+
+Folgt der lokalen **1.0.19** (nie hochgeladen); ATN bleibt **1.0.18**.
+
 ## 1.0.19
 
 - **Ansicht „Einfach | Profi“** wie Web-Revision 69. Regler oben im Popup, gespeichert als `alberichCompanion.uiLevel`. Erstinstallation → Einfach; vorhandene Tafel oder Kurier ohne Wahl → Profi mit einmaligem Hinweis.

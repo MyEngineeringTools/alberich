@@ -78,7 +78,7 @@ export default {
     'Notches are printed on the monthly sheet. Counts from {5, 7, 9}, positions visible, not derived.',
   'modern.endwalzeWiringLine': 'End rotor · {wiring}',
   'modern.macFailed': 'Check group invalid — telegram discarded, no plaintext.',
-  'modern.replay': 'This message ID was already received in this session.',
+  'modern.replay': 'This message was already decrypted in this session.',
   'modern.v3CipherOnLegacy': 'Modern V3 telegram (ALBV) does not match a legacy sheet.',
   'modern.legacyCipherOnV3': 'Legacy Modern ciphertext — this sheet/session is V3.',
   'modern.v3TooShort': 'V3 telegram too short (stamp, header, message ID, check group).',
@@ -92,6 +92,8 @@ export default {
   'modern.endwalzeInvolutory': 'End rotor must not be involutory in V3.',
   'modern.endwalzeGenerateFailed':
     'Unable to generate a secure non-involutory end rotor. No key material was applied.',
+  'modern.weakCycleExhausted':
+    'No admissible filler-notch set found (V3_WEAK_CYCLE_CLASS_V1, 64 attempts). No key material was applied.',
   'modern.securityStateFailed':
     'Encryption is not possible. The local security state could not be saved reliably.',
   'modern.timeRollbackBlocked':

@@ -2,6 +2,22 @@
 
 This repository tracks the current product source; hosting and store deployments are separate. There is no separate GitHub 0.x line.
 
+## Web Revision 70, browser 1.0.27 and Mail Companion 1.0.20 — 2026-12-12
+
+Web source synchronized from the workbench at Revision 70. New generation
+checks each drawn filler triple against the known short-period class
+(`V3_WEAK_CYCLE_CLASS_V1`): a weak triple is redrawn as a whole, at most 64
+attempts, then generation fails closed. Manually entered notches, imported
+sheets and existing messages are not checked and stay readable. Decrypting a
+message ID that was already read in the same session now returns the plaintext
+plus a notice instead of an error. Stepping rule, MAC, HKDF and telegram format
+are unchanged; seeded test sheets and their golden hashes change.
+
+The companions receive the version bump only (browser `1.0.27`, Mail Companion
+`1.0.20`); their crypto copy keeps the previous replay behaviour, where a
+repeated message ID is still an error. Android source is outside this
+repository and is at Revision 38.
+
 ## Web Revision 69, browser 1.0.26 and Mail Companion 1.0.19 — 2026-12-06
 
 All three products now offer Simple and Pro views. New users start in Simple. Existing users retain the Pro controls. Web supports up to ten contact groups. The companions align input limits and key-sheet verification words with Web.

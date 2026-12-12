@@ -48,6 +48,47 @@ Historische Multi-Message-Angriffe bleiben das relevante Modell.
 **Mitigation:** Tägliche Tafel. Kein Langzeitschlüssel über Monate
 ohne neue Tafel. SK-Birthday ist \(26^4\); MID ersetzt keine Walze.
 Zahlen: `research/results/v3-attacks.json`.
+Zusätzlich: lokales Spruchschlüssel-Register (siehe nächster Abschnitt).
+
+## Wiederverwendeter Spruchschlüssel
+
+**Goal:** Aus zwei Telegrammen mit demselben Spruchschlüssel unter demselben
+vollständigen Schlüssel Beziehungen zwischen den Nachrichten ableiten.
+**Protected?** Beim Senden führt Alberich ein dauerhaftes lokales Register
+`(Fingerprint des Vollschlüssels, Spruchschlüssel)`. Ein belegter
+Spruchschlüssel wird neu gewürfelt (höchstens 64 Versuche). Lässt sich nicht
+speichern oder sind die Versuche erschöpft, entsteht kein Geheimtext
+(fail-closed). Entschlüsseln reserviert nichts. Reimport oder Löschen der
+Tafel setzt das Register nicht zurück.
+**Not protected?** Das Register gilt nur pro Gerät. Andere Geräte und andere
+Teilnehmer derselben Tafel haben ein eigenes Register, es gibt keine
+gruppenweite Eindeutigkeit. Gelöschte Websitedaten (Web) oder App-Daten
+(Android) leeren es. In den Companions wird nur bei gehärteten Tafeln
+reserviert, bei Tagesschlüsseln nicht. Ein Empfänger-Replay-Schutz ist es
+nicht; der Sitzungs-Cache liegt nur im RAM.
+**Assumptions:** Der Angreifer sieht mehrere Telegramme unter demselben
+Vollschlüssel.
+**Mitigation:** Nie einen Spruchschlüssel von Hand wiederverwenden. Kurze
+Tafel-Intervalle. Keine Forward Secrecy behaupten.
+
+## Kurzperiodenklasse (Weak-Cycle)
+
+**Goal:** Die Wiederholung des inneren Walzenzustands ausnutzen, um mit
+bekanntem Klartext Schlüsselteile zu gewinnen.
+**Protected?** Die Regel `V3_WEAK_CYCLE_CLASS_V1` ist **freigegeben am
+12.12.2026**: Bei der Neuerzeugung (Tafeln: Monatstafel und V3 gehärtet;
+manuelle Zufallsschlüssel) wird ein Lückenfüller-Tripel mit einer kleinsten
+Vierwalzenperiode ≤ 4096 verworfen und neu gezogen (höchstens 64 Versuche,
+fail-closed). Eingabe ist nur das Lückenfüller-Tripel. Die Regel ist in
+Web (`js/v3-weak-cycle-class.js`) und Android (`V3WeakCycleClassV1.kt`)
+eingebaut.
+**Not protected?** Von Hand eingegebene Kerben, importierte Tafeln und
+bestehende Sprüche werden nicht geprüft. Perioden knapp über 4096 bleiben
+erlaubt; `OK` ist keine Sicherheitsaussage.
+**Assumptions:** Der Angreifer hat sehr langen bekannten Klartext. Im Labor
+0/8 Erfolge bis 4.096 Zeichen, 8/8 erst bei 16.384 Zeichen.
+**Mitigation:** Kurze Tafel-Intervalle. Eine engere Regel wäre eine neue
+Regel (V2) mit eigener Evidenz.
 
 ## Gestohlener Geheimtext
 

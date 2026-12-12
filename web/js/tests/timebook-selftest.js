@@ -23,7 +23,7 @@ import { MAC_SEARCH, candidateSlotOrder, searchTimebookPruef20 } from '../timebo
 import { generateMonthSheet } from '../codebook-generate.js';
 import { parseCodebookJson } from '../codebook.js';
 import { sheetToJsonString, buildCompressedQrPayload } from '../codebook-export.js';
-import { modernV3EncryptPayload } from '../modern-v3.js';
+import { modernV3EncryptPayload, ReplayCache } from '../modern-v3.js';
 
 let failed = 0;
 function assert(cond, msg) {
@@ -181,8 +181,10 @@ assert(TIMEBOOK_KIND === 'ALB3_TIMEBOOK_V1', 'internal kind');
   const otherMonth = { ...timebook, month: 4 };
   assert(await timebookFingerprint(otherMonth) !== fp, 'fingerprint F: month changes identity');
 
+  // Regenerated for V3_WEAK_CYCLE_CLASS_V1 (generator rule V1, no protocol
+  // change, 12.12.2026); previously a3b8b4334131cef0a7f04bbf0fbcc5273a1ba86d8808b7ea23e2adae6dba1d9c.
   assert(
-    fp === 'a3b8b4334131cef0a7f04bbf0fbcc5273a1ba86d8808b7ea23e2adae6dba1d9c',
+    fp === '02b36101060595bf9744c183355d0fece919911b8a71423e35738d4470173801',
     'fingerprint test vector March 2026 DAY_24H lcg(42)',
   );
 }
@@ -268,6 +270,21 @@ assert(TIMEBOOK_KIND === 'ALB3_TIMEBOOK_V1', 'internal kind');
   assert(f3.status === MAC_SEARCH.MATCH && f3.match.day === 30, 'search last slot');
   assert(f4.status === MAC_SEARCH.MATCH && f4.match.day === 10, 'search previous day');
   assert(f1.decryptCalls === 1 && f2.decryptCalls === 1, 'success decrypts BODY once');
+
+  const replayCache = new ReplayCache(8);
+  const r1 = await searchTimebookPruef20({
+    timebook, cipherLetters: first.cipher, currentSlot: current, engine,
+    configure: (code, key) => configureFromKey(engine, code, key),
+    replayCache,
+  });
+  const r2 = await searchTimebookPruef20({
+    timebook, cipherLetters: first.cipher, currentSlot: current, engine,
+    configure: (code, key) => configureFromKey(engine, code, key),
+    replayCache,
+  });
+  assert(r1.status === MAC_SEARCH.MATCH && r1.result.replayed === false, 'timebook first read is not a replay');
+  assert(r2.status === MAC_SEARCH.MATCH && r2.result.replayed === true, 'timebook second read is flagged, not blocked');
+  assert(r1.result.plainText === r2.result.plainText, 'timebook replay keeps the plaintext');
 
   let decryptCalls = 0;
   const wrapped = async (o) => {

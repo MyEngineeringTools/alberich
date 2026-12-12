@@ -150,6 +150,7 @@ export async function searchTimebookPruef20(opts) {
       networkContext,
       epoch: match.epoch,
     },
+    replayCache: opts.replayCache || null,
   });
   return {
     status: result?.ok ? MAC_SEARCH.MATCH : MAC_SEARCH.NO_KEY_MATCH,

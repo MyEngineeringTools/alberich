@@ -67,6 +67,7 @@ export async function decryptTimebookTelegram(opts) {
     networkContext: opts.networkContext,
     engine: opts.engine,
     configure: opts.configure,
+    replayCache: opts.replayCache,
   });
 }
 

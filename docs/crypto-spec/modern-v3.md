@@ -157,6 +157,8 @@ Tag = erste 12 Bytes als Big-Endian-Integer modulo 26^20 → 20 Buchstaben.
 Decrypt: **MAC zuerst**. Bei Fehler kein Klartext.
 
 Replay: optionaler Sitzungs-Cache `(epoch|messageId)`, max. 512, kein Cloud-State.
+Eine Wiederholung wird nur gemeldet, der Klartext bleibt verfügbar (keine Sperre,
+Entscheidung 12.12.2026).
 Das dauerhafte Spruchschlüssel-Register beim Senden ist davon getrennt
 (Abschnitt „Spruchschlüssel-Register“).
 

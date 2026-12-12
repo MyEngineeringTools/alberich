@@ -37,8 +37,6 @@ No tracking. No external analytics scripts.
   own register, and deleting site data (web) or app data (Android) clears it.
   In the companions (browser, Thunderbird) it is used for hardened sheets
   only, not for daily keys. There is no group-wide uniqueness.
-- Automatic rejection of the known short-period key class in shipped
-  products (see below: approved, not implemented yet)
 - Protection of metadata (who talked to whom, when)
 - Safety of a seized offline device that still holds the sheet
 
@@ -68,10 +66,9 @@ known characters, 8 of 8 at 16,384).
 - Rule: `V3_WEAK_CYCLE_CLASS_V1`. Input is the notch triple only. A triple is
   weak if the stepping graph over all 26³ = 17,576 left/middle/right positions
   has a cycle with a four-rotor period of at most 4096.
-- Status: **approved on 12 December 2026 and implemented** in the web and
-  Android generators (source as of 12 December 2026: web Revision 70,
-  Android Revision 38). This repository received the code with the 12 December 2026
-  sync; the rule applies to live builds only after deployment or app update.
+- Status: **approved on 12 December 2026, implemented and shipped** in the web
+  and Android generators (web Revision 70, Android Revision 38 in Play and
+  F-Droid).
 - Scope: newly generated keys only (month sheets, V3 hardened sheets,
   manual random keys). Manually entered notches, imported sheets and existing
   messages are not checked. A weak triple is re-drawn as a whole, at most 64

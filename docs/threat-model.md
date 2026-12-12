@@ -81,7 +81,7 @@ manuelle Zufallsschlüssel) wird ein Lückenfüller-Tripel mit einer kleinsten
 Vierwalzenperiode ≤ 4096 verworfen und neu gezogen (höchstens 64 Versuche,
 fail-closed). Eingabe ist nur das Lückenfüller-Tripel. Die Regel ist in
 Web (`js/v3-weak-cycle-class.js`) und Android (`V3WeakCycleClassV1.kt`)
-eingebaut.
+eingebaut und ausgeliefert (Web Revision 70, Android Revision 38).
 **Not protected?** Von Hand eingegebene Kerben, importierte Tafeln und
 bestehende Sprüche werden nicht geprüft. Perioden knapp über 4096 bleiben
 erlaubt; `OK` ist keine Sicherheitsaussage.

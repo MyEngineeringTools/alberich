@@ -674,9 +674,10 @@ export async function modernV3DecryptPayload(opts) {
     return { ok: false, error: 'modern.macFailed' };
   }
 
-  if (replayCache && replayCache.has(epoch, parsed.messageId)) {
-    return { ok: false, error: 'modern.replay' };
-  }
+  // Replay is informational, not an error: a human may legitimately re-read
+  // an older message. The caller shows a notice and keeps the plaintext
+  // (decision 12.12.2026, no protocol change).
+  const replayed = !!(replayCache && replayCache.has(epoch, parsed.messageId));
 
   if (!configure(groundKey)) return { ok: false, error: 'modern.configureFailed' };
   const messageKey = engine.decryptMessage(parsed.header);
@@ -698,6 +699,7 @@ export async function modernV3DecryptPayload(opts) {
     messageKey,
     messageId: parsed.messageId,
     pruefgruppe: parsed.pruef,
+    replayed,
   };
 }
 

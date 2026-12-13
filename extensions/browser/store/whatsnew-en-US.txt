@@ -1,0 +1,1 @@
+New: “Simple | Pro” view. Simple shows only the status, the check value, one text field and “Encrypt/Decrypt”; Pro is the previous interface. One button loads any code sheet. Right-click errors now in plain words. New logo, look matches the web app. A notice when a message was already decrypted.

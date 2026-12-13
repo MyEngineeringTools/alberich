@@ -1,0 +1,3 @@
+Alberich Companion 1.0.26 for Chrome, Edge and Firefox: new “Simple | Pro” view. Simple shows only the status, the check value, one text field and two buttons. Same check value as on the web. Local, no account.
+
+https://alberich.pro

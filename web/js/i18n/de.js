@@ -7,6 +7,7 @@ export default {
     'Alberich verbindet eine historische Enigma-M4-Simulation mit Modern V3, moderner Rotor-Verschlüsselung, Base-26, Schlüsseltafeln und Kurier-Modus direkt im Browser.',
   'meta.ogLocale': 'de_DE',
 
+  'seo.linkLanding': 'Landingpage',
   'seo.linkManual': 'Handbuch',
   'seo.linkCodebook': 'Schlüsseltafel',
   'seo.linkPlay': 'Android-App',

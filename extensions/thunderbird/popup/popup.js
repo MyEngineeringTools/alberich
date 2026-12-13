@@ -8,20 +8,13 @@
  *   - Schreiben-Fenster → zurück, oder
  *   - gelesene Mail (read-only) → Klartext-Tab
  */
-/**
- * Alberich Mail Companion – einfache UI
- *
- * Verschlüsseln: Schreiben-Fenster → Crypto → zurück
- * Entschlüsseln:
- *   - Schreiben-Fenster → zurück, oder
- *   - gelesene Mail (read-only) → Klartext-Tab
- */
 
 import {
   createBrowserStorage,
   createKeyManager,
 } from '../shared/key-manager.js';
 import { decryptModern, encryptModern } from '../shared/modern-ops.js';
+import { ReplayCache } from '../shared/crypto/modern-v3.js';
 import {
   decryptTimebookOnce,
   encryptTimebookOnce,
@@ -101,6 +94,7 @@ const els = {
   sessionMid: document.getElementById('sessionMid'),
   sessionPruef: document.getElementById('sessionPruef'),
   hint: document.getElementById('hint'),
+  replayInfo: document.getElementById('replayInfo'),
   toast: document.getElementById('toast'),
   tagline: document.getElementById('tagline'),
   footerText: document.getElementById('footerText'),
@@ -256,6 +250,43 @@ function hintTargets() {
 
 function toastTargets() {
   return [els.toast, els.courierToast].filter(Boolean);
+}
+
+/**
+ * Replay wie Web 70: eine in dieser Sitzung schon entschlüsselte Nachricht
+ * ist kein Fehler, sondern ein Hinweis; der Klartext wird angezeigt.
+ */
+function showReplayInfo(on) {
+  if (!els.replayInfo) return;
+  els.replayInfo.hidden = !on;
+  els.replayInfo.textContent = on ? t(errorKeyForLevel('modern.replay', uiLevel)) : '';
+}
+
+/**
+ * Das Popup lebt nur kurz; die Liste bereits entschlüsselter Nachrichten
+ * hält das Hintergrundskript im Speicher, solange Thunderbird läuft.
+ */
+async function loadReplayCache() {
+  const cache = new ReplayCache(512);
+  try {
+    const res = await api.runtime.sendMessage({ type: 'replayKeysGet' });
+    for (const k of Array.isArray(res?.keys) ? res.keys : []) {
+      if (typeof k !== 'string' || cache.set.has(k)) continue;
+      cache.set.add(k);
+      cache.order.push(k);
+    }
+  } catch {
+    /* ohne Hintergrund: Hinweis nur innerhalb dieses Popups */
+  }
+  return cache;
+}
+
+async function saveReplayCache(cache) {
+  try {
+    await api.runtime.sendMessage({ type: 'replayKeysPut', keys: cache.order.slice() });
+  } catch {
+    /* nicht kritisch */
+  }
 }
 
 function showHint(msg) {
@@ -569,6 +600,7 @@ async function writeBackCompose(text) {
 
 async function onEncrypt() {
   showHint('');
+  showReplayInfo(false);
   if (courierOn) {
     showHint(t('toast.courierNoKeys'));
     return;
@@ -610,6 +642,7 @@ async function onEncrypt() {
 
 async function onDecrypt() {
   showHint('');
+  showReplayInfo(false);
   if (courierOn) {
     showHint(t('toast.courierNoKeys'));
     return;
@@ -621,9 +654,14 @@ async function onDecrypt() {
     return;
   }
 
-  const decrypt = (text) => book
-    ? decryptTimebookOnce(book, text)
-    : decryptModern(config, text);
+  const replayCache = await loadReplayCache();
+  const decrypt = async (text) => {
+    const r = book
+      ? await decryptTimebookOnce(book, text, { replayCache })
+      : await decryptModern(config, text, { replayCache });
+    if (r.ok) await saveReplayCache(replayCache);
+    return r;
+  };
 
   // 1) Schreiben-Fenster (editierbar → Ergebnis zurück)
   const compose = await readComposeBody();
@@ -636,6 +674,7 @@ async function onDecrypt() {
     if (!(await writeBackCompose(result.plainText))) return;
     showSession(result.messageKey, result.header, result.messageId, result.pruefgruppe);
     showToast(tl('simple.decryptDone', 'ui.decryptDone'));
+    showReplayInfo(result.replayed === true);
     return;
   }
 
@@ -668,6 +707,7 @@ async function onDecrypt() {
 
   showSession(result.messageKey, result.header, result.messageId, result.pruefgruppe);
   showToast(tl('simple.decryptOpenedTab', 'ui.decryptOpenedTab'));
+  showReplayInfo(result.replayed === true);
 }
 
 async function openImportWindow() {

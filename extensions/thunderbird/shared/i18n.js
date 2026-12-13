@@ -3,9 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * UI-Sprachen DE / EN für Alberich Companion.
  */
-/**
- * UI-Sprachen DE / EN für Alberich Companion.
- */
 
 /** @typedef {'de'|'en'} Locale */
 
@@ -130,7 +127,7 @@ export const STRINGS = {
     'cbqr2.err.endwalze': 'Datei beschädigt: Endwalze ungültig.',
     'cbqr2.err.notches': 'Datei beschädigt: Lückenfüller ungültig.',
     'cbqr2.err.notchReserved': 'Datei beschädigt: reservierte Bits gesetzt.',
-    'ui.footer': 'Lokal · Base-26 · Auto-Spruchschlüssel · #ChatkontrolleAde',
+    'ui.footer': 'Lokal · Base-26 · Auto-Spruchschlüssel',
     'ui.clipboardUnavailable': 'Zwischenablage nicht verfügbar.',
     'ui.clipboardEmpty': 'Zwischenablage ist leer.',
     'ui.clipboardBlocked':
@@ -142,7 +139,7 @@ export const STRINGS = {
     'ui.langEn': 'EN',
     'ui.langTitle': 'Sprache',
     'ui.taglineCourier': 'Kurier-Brücke — nur Geheimtext',
-    'ui.footerCourier': 'Kurier an · nur QR und Buchstaben · #ChatkontrolleAde',
+    'ui.footerCourier': 'Kurier an · nur QR und Buchstaben',
     'ui.info.courier.label': 'Kurier:',
     'ui.info.courier.body':
       'An = dieses Fenster transportiert nur Geheimtext (QR/Buchstaben). Rechnen bleibt auf dem Offline-Gerät.',
@@ -227,7 +224,7 @@ export const STRINGS = {
       'Entschlüsselung fehlgeschlagen — Tag, Tafel und vollständigen Geheimtext prüfen.',
     'modern.decryptIncomplete': 'Geheimtext unvollständig…',
     'modern.macFailed': 'Prüfgruppe ungültig — Telegramm verworfen, kein Klartext.',
-    'modern.replay': 'Diese Message-ID wurde in dieser Sitzung schon empfangen.',
+    'modern.replay': 'Diese Nachricht wurde in dieser Sitzung schon einmal entschlüsselt.',
     'modern.v3CipherOnLegacy': 'Modern-V3-Telegramm passt nicht zu einer Legacy-Tafel.',
     'modern.legacyCipherOnV3': 'Legacy-Modern-Geheimtext — diese Tafel ist V3.',
     'modern.v3TooShort': 'V3-Telegramm zu kurz.',
@@ -358,7 +355,7 @@ export const STRINGS = {
     'result.simple.title': 'Lesbarer Text',
     'result.simple.note': 'Nur hier lesbar. Die Mail selbst bleibt verschlüsselt.',
     'badge.noSheet': 'Alberich — keine Schlüsseltafel',
-    'ui.footerSimple': 'Lokal · ohne Konto · #ChatkontrolleAde',
+    'ui.footerSimple': 'Lokal · ohne Konto',
     'courier.confirmYes': 'Ja',
     'courier.confirmNo': 'Nein',
   },
@@ -481,7 +478,7 @@ export const STRINGS = {
     'cbqr2.err.endwalze': 'Damaged file: invalid end rotor.',
     'cbqr2.err.notches': 'Damaged file: invalid filler notches.',
     'cbqr2.err.notchReserved': 'Damaged file: reserved bits set.',
-    'ui.footer': 'Local · Base-26 · Auto message key · #ChatcontrolByeBye',
+    'ui.footer': 'Local · Base-26 · Auto message key',
     'ui.clipboardUnavailable': 'Clipboard unavailable.',
     'ui.clipboardEmpty': 'Clipboard is empty.',
     'ui.clipboardBlocked':
@@ -493,7 +490,7 @@ export const STRINGS = {
     'ui.langEn': 'EN',
     'ui.langTitle': 'Language',
     'ui.taglineCourier': 'Courier bridge — ciphertext only',
-    'ui.footerCourier': 'Courier on · QR and letters only · #ChatcontrolByeBye',
+    'ui.footerCourier': 'Courier on · QR and letters only',
     'ui.info.courier.label': 'Courier:',
     'ui.info.courier.body':
       'On = this window only moves ciphertext (QR/letters). Crypto stays on the offline device.',
@@ -578,7 +575,7 @@ export const STRINGS = {
       'Decrypt failed — check day, sheet and full ciphertext.',
     'modern.decryptIncomplete': 'Ciphertext incomplete…',
     'modern.macFailed': 'Check group invalid — telegram discarded, no plaintext.',
-    'modern.replay': 'This message ID was already received in this session.',
+    'modern.replay': 'This message was already decrypted in this session.',
     'modern.v3CipherOnLegacy': 'Modern V3 telegram does not match a legacy sheet.',
     'modern.legacyCipherOnV3': 'Legacy Modern ciphertext — this sheet is V3.',
     'modern.v3TooShort': 'V3 telegram too short.',
@@ -709,7 +706,7 @@ export const STRINGS = {
     'result.simple.title': 'Readable text',
     'result.simple.note': 'Readable only here. The mail itself stays encrypted.',
     'badge.noSheet': 'Alberich — no code sheet',
-    'ui.footerSimple': 'Local · no account · #ChatcontrolByeBye',
+    'ui.footerSimple': 'Local · no account',
     'courier.confirmYes': 'Yes',
     'courier.confirmNo': 'No',
   },

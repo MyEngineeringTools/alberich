@@ -1,0 +1,27 @@
+Neu: Regler „Einfach | Profi“ oben in der Seitenleiste, wie auf alberich.pro (Web-Revision 70).
+
+Einfach:
+- Statuszeile grün, gelb oder rot: Schlüsseltafel aktiv mit Schlüsselwechsel-Countdown, Tafel aus einem anderen Monat, keine Tafel oder Demo-Tafel.
+- Prüfwort direkt sichtbar, im selben Format wie im Web (z. B. 93DB-1EA9-87B8). Mit dem Partner vergleichen.
+- Ein Textfeld, zwei Knöpfe: „Verschlüsseln“ und „Entschlüsseln“. Die Beschriftung sagt, was gerade im Feld steht.
+- „Schlüsseltafel laden“: ein Knopf für .alb3cb2 und JSON. Danach erscheint das Prüfwort.
+- Fehlermeldungen in Alltagssprache. Der Tagesschlüssel folgt automatisch dem heutigen Tag.
+- Kurier, Tag-Auswahl, Sitzungsdetails und Demo-Tafel nur in Profi.
+
+Profi: die bisherige Oberfläche.
+
+Wer schon eine Tafel geladen hat, startet nach dem Update in Profi und sieht einmal einen Hinweis auf den Regler.
+
+Rechtsklick: Klappt „Alberich: verschlüsseln/entschlüsseln“ nicht, zeigt das Symbol „!“ und die Seitenleiste sagt, warum. Das Ergebnis wird nicht mehr zusätzlich im Browser-Speicher abgelegt.
+
+Schon entschlüsselt: Wird eine Nachricht in derselben Sitzung ein zweites Mal entschlüsselt, erscheint der Text wie gewohnt und dazu ein Hinweis (wie im Web).
+
+Außerdem: neues Logo. Darstellung wie die Web-App: besser lesbare Kontraste, deutlicher Tastaturfokus, größere Bedienelemente im Kopf. Eingabegrenzen wie im Web. Verständliche Meldungen bei beschädigten Tafel-Dateien. Altes, unbenutztes Popup aus dem Paket entfernt.
+
+Unverändert: Nachrichtenformat, V3 gehärtet und Tagesschlüssel, lokal, ohne Konto, keine neuen Berechtigungen.
+
+AGPL-3.0-only, Quelle auf GitHub.
+
+Handbuch: https://alberich.pro/manual/
+
+Version 1.0.28 (Chrome, Edge, Firefox).

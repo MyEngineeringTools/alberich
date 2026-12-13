@@ -17,6 +17,7 @@
   --amber-500: #f59e0b;
   --amber-600: #d97706;
   --text: #f8fafc;
+  --focus: #38bdf8; /* Markenstandard 1.2: Tastaturfokus */
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +57,7 @@ body {
 
 .lang-toggle {
   display: inline-flex;
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
   border-radius: 10px;
   overflow: hidden;
   margin-right: 4px;
@@ -511,7 +512,7 @@ main {
   padding: 3px;
   border-radius: 12px;
   background: var(--slate-800);
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
 }
 
 .mode-btn {
@@ -644,7 +645,7 @@ main {
   width: 100%;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
   background: var(--slate-900);
   color: var(--amber-400);
   font: 1.05rem/1.2 ui-monospace, monospace;
@@ -653,8 +654,8 @@ main {
 }
 
 .message-key-input:focus {
-  outline: 2px solid var(--amber-500);
-  outline-offset: 1px;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .message-key-meta .mono-line { margin: 2px 0; }
@@ -740,7 +741,7 @@ main {
 }
 
 .icon-btn:focus-visible {
-  outline: 2px solid var(--amber-500);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -757,7 +758,7 @@ textarea {
   width: 100%;
   min-height: 120px;
   resize: vertical;
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
   border-radius: 16px;
   background: var(--slate-900);
   color: var(--text);
@@ -766,8 +767,8 @@ textarea {
 }
 
 textarea:focus {
-  outline: 2px solid var(--amber-500);
-  outline-offset: 1px;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 textarea[readonly] {
@@ -790,7 +791,7 @@ textarea[readonly] {
   margin-top: 12px;
   background: var(--slate-800);
   color: var(--text);
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
 }
 
 .btn-secondary:hover { background: var(--slate-700); }
@@ -932,7 +933,7 @@ textarea[readonly] {
 .footer-note {
   margin-top: 8px;
   text-align: center;
-  color: var(--slate-500);
+  color: var(--slate-400);
   font-size: 0.75rem;
 }
 
@@ -1052,7 +1053,6 @@ textarea[readonly] {
 .network-chip:hover,
 .network-chip:focus-visible {
   border-color: rgba(251, 191, 36, 0.55);
-  outline: none;
 }
 
 .network-chip.active {
@@ -1161,17 +1161,16 @@ textarea[readonly] {
 }
 
 .site-footer-nav a {
-  color: #4ade80;
+  color: var(--slate-400);
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.45);
 }
 
 .site-footer-nav a:hover,
 .site-footer-nav a:focus-visible {
-  color: #86efac;
-  border-bottom-color: rgba(134, 239, 172, 0.75);
-  outline: none;
+  color: var(--amber-400);
+  border-bottom-color: rgba(251, 191, 36, 0.75);
 }
 
 .site-footer-sep {
@@ -1182,7 +1181,7 @@ textarea[readonly] {
 .site-footer-copy {
   margin: 10px 0 0;
   font-size: 0.75rem;
-  color: var(--slate-500, #64748b);
+  color: var(--slate-400, #94a3b8);
 }
 
 .codebook-panel {
@@ -1334,7 +1333,7 @@ textarea[readonly] {
   margin: 0;
   padding: 12px 14px;
   min-height: 64px;
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
   border-radius: 12px;
   background: var(--slate-800);
   cursor: pointer;
@@ -1342,7 +1341,7 @@ textarea[readonly] {
 }
 
 .codebook-profile-option:hover {
-  border-color: var(--slate-500);
+  border-color: var(--slate-400);
   background: #243044;
 }
 
@@ -1353,7 +1352,7 @@ textarea[readonly] {
 }
 
 .codebook-profile-option:has(input:focus-visible) {
-  outline: 2px solid #7dd3fc;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -1705,7 +1704,6 @@ textarea[readonly] {
 .codebook-external:focus-visible {
   color: #86efac;
   border-bottom-color: rgba(134, 239, 172, 0.75);
-  outline: none;
 }
 
 .codebook-external-hint {
@@ -1854,7 +1852,7 @@ input, select {
   width: 100%;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
   background: var(--slate-800);
   color: var(--text);
   font: inherit;
@@ -1908,7 +1906,7 @@ textarea.setup {
   color: var(--text);
 }
 
-.muted { color: var(--slate-500); }
+.muted { color: var(--slate-400); } /* Marke 1.2: 4,5 : 1 statt 3,3 : 1 */
 
 a { color: var(--amber-400); }
 
@@ -2033,7 +2031,7 @@ a { color: var(--amber-400); }
 .sheet-view-footer {
   margin: 12px 0 0;
   text-align: center;
-  color: var(--slate-500);
+  color: var(--slate-400);
   font-size: 0.75rem;
   line-height: 1.45;
 }
@@ -2143,7 +2141,7 @@ body:not([data-level="simple"]) .simple-only { display: none !important; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--slate-600);
+  border: 1px solid var(--slate-500);
   border-radius: 999px;
   background: transparent;
   color: var(--slate-400);
@@ -2156,7 +2154,7 @@ body:not([data-level="simple"]) .simple-only { display: none !important; }
 }
 
 .level-switch:hover { border-color: var(--amber-500); }
-.level-switch:focus-visible { outline: 2px solid var(--amber-400); outline-offset: 2px; }
+.level-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .level-track {
   position: relative;
@@ -2342,3 +2340,25 @@ body[data-level="simple"] .mode-system:not(:has(> :not(.pro-only):not([hidden]))
 
 .simple-wipe { margin-top: 16px; }
 .simple-wipe .btn { width: 100%; }
+
+/* Markenstandard 1.2: Sekundäraktion auf der getönten Statusfläche braucht hellere Kontur (3 : 1). */
+.simple-key-status .btn-secondary { border-color: var(--slate-400); }
+
+/* Markenstandard 1.2 (13.12.2026): einheitlicher Tastaturfokus, 3 px Fokusblau.
+   Gilt für Bedienelemente ohne eigene Fokusregel; Sicherung des Vorstands:
+   00_backups/alberich-web_styles_2026-12-13_vor-markenkorrektur.css */
+.btn:focus-visible,
+.mode-btn:focus-visible,
+.text-btn:focus-visible,
+.lang-btn:focus-visible,
+.link-btn:focus-visible,
+.network-chip:focus-visible,
+.codebook-external:focus-visible,
+.site-footer-nav a:focus-visible,
+main a:focus-visible,
+.modal a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

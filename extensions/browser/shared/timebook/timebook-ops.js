@@ -73,7 +73,12 @@ export async function encryptTimebookOnce(book, plainText) {
   return result;
 }
 
-export async function decryptTimebookOnce(book, cipherText) {
+/**
+ * @param {object} book
+ * @param {string} cipherText
+ * @param {{ replayCache?: object | null }} [opts]  Replay ist nur ein Hinweis (wie Web 70).
+ */
+export async function decryptTimebookOnce(book, cipherText, opts = {}) {
   if (!isTimebook(book)) return { ok: false, error: 'timebook.err.kind' };
   const engine = new CipherEngine();
   const letters = extractLetters(cipherText);
@@ -89,6 +94,7 @@ export async function decryptTimebookOnce(book, cipherText) {
       timebookKeyToConfig(key, book),
       code,
     ).ok,
+    replayCache: opts.replayCache || null,
   });
   if (search.status === MAC_SEARCH.MATCH && search.result?.ok) {
     return {
@@ -98,6 +104,7 @@ export async function decryptTimebookOnce(book, cipherText) {
       messageKey: search.result.messageKey,
       messageId: search.result.messageId,
       pruefgruppe: search.result.pruefgruppe,
+      replayed: search.result.replayed === true,
     };
   }
   if (search.status === MAC_SEARCH.AMBIGUOUS_KEY_MATCH) {

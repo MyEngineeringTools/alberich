@@ -9,6 +9,7 @@ import {
   createKeyManager,
 } from '../shared/key-manager.js';
 import { decryptModern, encryptModern } from '../shared/modern-ops.js';
+import { ReplayCache } from '../shared/crypto/modern-v3.js';
 import { randomMessageKey4 } from '../shared/crypto/modern-crypto.js';
 import { createModernSession } from '../shared/timebook/modern-session.js';
 import {
@@ -105,6 +106,7 @@ const els = {
   btnPaste: document.getElementById('btnPaste'),
   btnClear: document.getElementById('btnClear'),
   hint: document.getElementById('hint'),
+  replayInfo: document.getElementById('replayInfo'),
   toast: document.getElementById('toast'),
   tagline: document.getElementById('tagline'),
   footerText: document.getElementById('footerText'),
@@ -147,6 +149,9 @@ const els = {
   btnSimpleClear: document.getElementById('btnSimpleClear'),
 };
 
+/** Bereits entschlüsselte Nachrichten, solange die Seitenleiste offen ist (nur im Speicher). */
+const replayCache = new ReplayCache(512);
+
 /** @type {'simple'|'pro'} */
 let uiLevel = UI_LEVEL.SIMPLE;
 /** Einfach: was gerade im Textfeld steht ('' | 'cipher' | 'plain'). */
@@ -182,6 +187,16 @@ function hintTargets() {
 
 function toastTargets() {
   return [els.toast, els.courierToast].filter(Boolean);
+}
+
+/**
+ * Replay wie Web 70: eine in dieser Sitzung schon entschlüsselte Nachricht
+ * ist kein Fehler, sondern ein Hinweis; der Klartext wird angezeigt.
+ */
+function showReplayInfo(on) {
+  if (!els.replayInfo) return;
+  els.replayInfo.hidden = !on;
+  els.replayInfo.textContent = on ? t(errorKeyForLevel('modern.replay', uiLevel)) : '';
 }
 
 function showHint(msg) {
@@ -879,6 +894,7 @@ async function init() {
     showToast(t('sheetCleared'));
   });
   els.mainText.addEventListener('input', () => {
+    showReplayInfo(false);
     // Geheimtext nicht rot unterstreichen
     els.mainText.spellcheck = !/^\s*ALBV\b/.test(els.mainText.value);
     if (isSimple() && simpleField) {
@@ -1053,6 +1069,7 @@ async function init() {
 
   els.btnEncrypt.addEventListener('click', async () => {
     showHint('');
+    showReplayInfo(false);
     if (courierOn) {
       showHint(t('toast.courierNoKeys'));
       return;
@@ -1094,6 +1111,7 @@ async function init() {
 
   els.btnDecrypt.addEventListener('click', async () => {
     showHint('');
+    showReplayInfo(false);
     if (courierOn) {
       showHint(t('toast.courierNoKeys'));
       return;
@@ -1106,14 +1124,14 @@ async function init() {
     let result;
     const book = keys.getTimebook();
     if (book) {
-      result = await decryptTimebookOnce(book, cipher);
+      result = await decryptTimebookOnce(book, cipher, { replayCache });
     } else {
       const config = keys.getDayConfig();
       if (!config) {
         showHint(errorText({ error: 'modern.noKey' }));
         return;
       }
-      result = await decryptModern(config, cipher);
+      result = await decryptModern(config, cipher, { replayCache });
     }
     if (!result.ok) {
       showHint(errorText(result));
@@ -1130,6 +1148,7 @@ async function init() {
     simpleField = 'plain';
     applyRole();
     showToast(tl('simple.decryptDone', 'decryptOk'));
+    showReplayInfo(result.replayed === true);
   });
 
   els.btnCopy.addEventListener('click', async () => {

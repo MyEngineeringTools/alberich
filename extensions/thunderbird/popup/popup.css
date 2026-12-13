@@ -971,3 +971,129 @@ body:not([data-level='simple']) .simple-only {
 .simple-help li {
   margin-bottom: 4px;
 }
+
+/* ==== Markenstandard 1.2 (13.12.2026) – Angleichung an die Web-App ====
+   Referenz: docs/brand/MARKENSET.md, Befunde docs/brand/Browser-Bestand.md / Mail-Bestand.md.
+   Nur Darstellung; überschreibt frühere Regeln dieser Datei. */
+:root {
+  --slate-500: #64748b;
+  --focus: #38bdf8;
+  --action-fill: #d97706;
+  --action-hover: #f59e0b;
+  --on-action: #111111;
+  --success: #4ade80;
+  --warning: #fca5a5;
+  --mode-courier: #2dd4bf;
+}
+
+/* B7 Hauptaktion flach wie im Web */
+.btn-primary {
+  background: var(--action-fill);
+  color: var(--on-action);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  filter: none;
+}
+
+/* B1 Kleintext lesbar (mind. 4,5 : 1) */
+.footer,
+.session-value.warn,
+.lang-sep {
+  color: var(--slate-400);
+}
+
+/* B2 Konturen von Bedienelementen (mind. 3 : 1) */
+textarea,
+select,
+input[type='text'],
+.btn-secondary,
+.level-switch {
+  border-color: var(--slate-500);
+}
+.simple-status .btn-secondary {
+  border-color: var(--slate-400);
+}
+
+/* B3 Tastaturfokus einheitlich */
+textarea:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+.file-btn:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* B4/B5 Kopfelemente: Zielgröße mind. 24 × 24 px, Schrift 12 px */
+.lang-btn,
+.btn-info,
+.level-switch {
+  min-height: 24px;
+  font-size: 12px;
+}
+.lang-btn {
+  min-width: 24px;
+  padding: 2px 4px;
+}
+.lang-sep {
+  font-size: 12px;
+}
+.footer,
+.field-label,
+.howto {
+  font-size: 12px;
+}
+
+/* B6 Auswahl wie im Web; Kurier in der Kurier-Farbe */
+.role-btn.active,
+.role-btn.active[data-role='recv'] {
+  background: var(--action-fill);
+  color: var(--on-action);
+}
+.role-btn.role-btn-courier.active {
+  background: rgba(45, 212, 191, 0.2);
+  color: var(--mode-courier);
+}
+
+/* B9 Statusfarben wie im Web */
+.simple-status[data-status='ok'] {
+  background: rgba(74, 222, 128, 0.08);
+  border-color: rgba(74, 222, 128, 0.55);
+}
+.simple-status[data-status='ok'] .simple-status-icon {
+  background: var(--success);
+}
+.simple-status[data-status='none'],
+.simple-status[data-status='demo'] {
+  background: rgba(252, 165, 165, 0.08);
+  border-color: rgba(252, 165, 165, 0.6);
+}
+.simple-status[data-status='none'] .simple-status-icon,
+.simple-status[data-status='demo'] .simple-status-icon {
+  background: var(--warning);
+}
+.toast {
+  color: var(--success);
+}
+
+/* B10 Links in der Akzentfarbe, unterstrichen */
+.link-external,
+.info-panel a {
+  color: var(--amber-400);
+  text-decoration: underline;
+}
+
+/* Replay-Hinweis (wie Web 70): Information, kein Fehler */
+.replay-info {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--amber-400);
+}

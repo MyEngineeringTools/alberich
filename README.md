@@ -3,7 +3,7 @@
 Alberich is a local rotor-encryption application: **Traditional** is a historical Enigma M4 simulation; **Modern V3** is its own procedure, with optional hardened time slots and CBQR2. Daily keys, networks, month sheets, and courier QR.
 
 - Live instance: [https://alberich.pro/](https://alberich.pro/)
-- Versions: see [VERSIONS](VERSIONS) for repository source. Web is `1.0 (Revision 70)`, browser `1.0.27`, Mail Companion `1.0.20`; Android source is outside this tree (public-tree ledger: `1.0 (Revision 38)` / code 38). The hosted website may lag until separately deployed.
+- Versions: see [VERSIONS](VERSIONS) for repository source. Web is `1.0 (Revision 70)`, browser `1.0.28`, Mail Companion `1.0.21`; Android source is outside this tree (public-tree ledger: `1.0 (Revision 38)` / code 38). The hosted website may lag until separately deployed.
 - Platforms here: static **web** app, **browser companion** (Chrome / Edge /
   Firefox), and **Thunderbird** MailExtension
 - Not in this tree: Android sources, store listings

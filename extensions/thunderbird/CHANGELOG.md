@@ -1,5 +1,18 @@
 # Changelog – Alberich Mail Companion
 
+## 1.0.21
+
+- **Darstellung nach Markenstandard 1.2** (13.12.2026), wie die Web-App: Hauptaktion flach `#d97706` mit dunkler Schrift; Konturen von Feldern und Zweitbuttons mindestens 3 : 1 (Popup, Import-, Ergebnis- und Kurier-Fenster); Fußzeile und leere Sitzungswerte lesbar; einheitlicher Tastaturfokus (3 px Blau `#38bdf8`).
+- Kopf: Sprache, Hilfe und Einfach/Profi mindestens 24 × 24 px, Schrift 12 px.
+- Auswahl in der Aktionsfarbe; „Kurier an“ türkis wie im Web statt rot. Statusfarben und Links wie im Web.
+- Import-Fenster: „Fertig“ ist Zweitaktion, „Datei wählen …“ bleibt die einzige gefüllte Aktion.
+- Fußzeile ohne Kampagnen-Hashtag.
+- **Replay wie Web 70 (Backlog 0p):** `shared/crypto/modern-v3.js` byte-gleich mit Web 70 (`replayed`-Flag statt Fehler `modern.replay`). `modern-ops.js`, `timebook-ops.js`, `timebook-search.js`, `timebook-session.js` reichen einen Replay-Cache durch, auch im Pfad „V3 gehärtet“ (Dateien gleich mit dem Browser-Companion, einzeln kopiert, `sync-shared.sh` nicht benutzt). Das Hintergrundskript hält die Liste im Arbeitsspeicher, solange Thunderbird läuft (Epoche | Message-ID, kein Text, höchstens 512); das Popup zeigt bei einer schon entschlüsselten Nachricht den Klartext plus Info-Zeile.
+- Hinweis zum Vorstand: Vor 1.0.21 hat der Companion gar keinen Replay-Cache übergeben; der Fehler `modern.replay` trat nie auf. Die Angabe in 1.0.20 war insofern ungenau.
+- Rundtest Companion ↔ Web 70 (gehärtete Tafel) grün. Keine Änderung an Nachrichtenformat, Schrittregel, MAC, HKDF oder Berechtigungen. `modern-session.js` bleibt außerhalb des XPI.
+
+Folgt der lokalen **1.0.20** (nie hochgeladen); ATN bleibt **1.0.18**.
+
 ## 1.0.20
 
 - Versionsspiegel zur Web-Revision 70 (12.12.2026). Keine Funktionsänderung gegenüber 1.0.19: Oberfläche Einfach | Profi, Tafel-Import (`.alb3cb2`/JSON), Nachrichtenformat und Cipher-Kern unverändert.

@@ -1,0 +1,27 @@
+New: a “Simple | Pro” switch at the top of the side panel, as on alberich.pro (web revision 70).
+
+Simple:
+- Status line in green, yellow or red: code sheet active with key-change countdown, sheet from another month, no sheet, or demo sheet.
+- Check value shown right away, in the same format as on the web (e.g. 93DB-1EA9-87B8). Compare it with your partner.
+- One text field, two buttons: “Encrypt” and “Decrypt”. The label tells you what is in the field.
+- “Load code sheet”: one button for .alb3cb2 and JSON. The check value appears right after.
+- Error messages in plain language. The daily key follows today automatically.
+- Courier, day picker, session details and the demo sheet are in Pro only.
+
+Pro: the previous interface.
+
+If you already loaded a sheet, you start in Pro after the update and see a one-time hint about the switch.
+
+Right-click: if “Alberich: encrypt/decrypt” does not work, the icon shows “!” and the side panel says why. The result is no longer stored in browser storage as well.
+
+Already decrypted: if a message is decrypted a second time in the same session, the text appears as usual, with a notice (as on the web).
+
+Also: new logo. Look matches the web app: more readable contrast, a clear keyboard focus, larger controls in the header. Input limits as on the web. Clear messages for damaged sheet files. Old, unused popup removed from the package.
+
+Unchanged: message format, V3 hardened and daily keys, local, no account, no new permissions.
+
+AGPL-3.0-only, source on GitHub.
+
+Handbook: https://alberich.pro/manual/
+
+Version 1.0.28 (Chrome, Edge, Firefox).

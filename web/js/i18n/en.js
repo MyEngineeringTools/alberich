@@ -7,6 +7,7 @@ export default {
     'Alberich combines a historical Enigma M4 simulation with Modern V3 rotor encryption, Base-26 encoding, key sheets and Courier mode directly in the browser.',
   'meta.ogLocale': 'en_GB',
 
+  'seo.linkLanding': 'Landing page (German)',
   'seo.linkManual': 'Handbook',
   'seo.linkCodebook': 'Code sheet',
   'seo.linkPlay': 'Android app',

@@ -1,0 +1,8 @@
+How to load daily keys (JSON):
+1. Open https://alberich.pro/?codebook
+2. Generate a monthly sheet (year/month) or import an existing one.
+3. Export/download as JSON (alberich-codebook format).
+4. In Alberich Companion sidebar: leave Courier off, choose “JSON file” and select that download.
+The JSON holds one daily machine key per calendar day (rotors, rings, ground setting, plugboard). Pick the day in the extension, then encrypt/decrypt.
+Courier on blocks sheet import — the online window must not hold keys. Switch Courier off to load JSON again.
+For a quick test without generating a sheet: Info → Load demo sheet (sample only, not for real use; blocked while courier is on).

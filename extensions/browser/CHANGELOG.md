@@ -1,5 +1,19 @@
 # Changelog – Alberich Companion (Chrome / Edge / Firefox)
 
+## 1.0.28
+
+- **Darstellung nach Markenstandard 1.2** (13.12.2026), wie die Web-App: Hauptaktion flach `#d97706` mit dunkler Schrift; Konturen von Feldern und Zweitbuttons mindestens 3 : 1; Fußzeile und leere Sitzungswerte lesbar (vorher 2,1–2,5 : 1); einheitlicher Tastaturfokus (3 px Blau `#38bdf8`, vorher am Textfeld unterdrückt).
+- Kopf: Sprache, Hilfe und Einfach/Profi mindestens 24 × 24 px, Schrift 12 px. Titel „Alberich“, darunter „Alberich Companion“.
+- Auswahl (Senden/Empfangen, Kurier aus) in der Aktionsfarbe; „Kurier an“ türkis wie im Web statt rot. Statusfarben und Links wie im Web.
+- Einfach: „Schlüsseltafel laden“ ist gefüllt, solange keine gültige Tafel geladen ist (wie im Mail Companion).
+- Fußzeile ohne Kampagnen-Hashtag.
+- **Replay wie Web 70 (Backlog 0p):** `shared/crypto/modern-v3.js` byte-gleich mit Web 70 (`replayed`-Flag statt Fehler `modern.replay`). `modern-ops.js`, `timebook-ops.js`, `timebook-search.js`, `timebook-session.js` reichen einen Replay-Cache durch, auch im Pfad „V3 gehärtet“. Die Seitenleiste hält den Cache im Arbeitsspeicher, solange sie offen ist (Epoche | Message-ID, kein Text), und zeigt bei einer schon entschlüsselten Nachricht den Klartext plus Info-Zeile (Profi `modern.replay`, Einfach `simple.error.replay`). Rechtsklick-Entschlüsseln bleibt ohne Hinweis.
+- Hinweis zum Vorstand: Vor 1.0.28 hat der Companion gar keinen Replay-Cache übergeben; der Fehler `modern.replay` war im Kern vorhanden, trat aber nie auf. Die Angabe in 1.0.27 („Replay ist hier weiter ein Fehler“) war insofern ungenau.
+- Tests: Selbsttest um Replay-Fall ergänzt; Rundtest Companion ↔ Web 70 (Tagesschlüssel über Goldvektor, gehärtete Tafel über Web-Suche und Web-Kern) grün.
+- Keine Änderung an Nachrichtenformat, Schrittregel, MAC, HKDF oder Berechtigungen.
+
+Folgt der lokalen **1.0.27** (nie hochgeladen); öffentlich bleibt **1.0.25**.
+
 ## 1.0.27
 
 - Versionsspiegel zur Web-Revision 70 (12.12.2026). Keine Funktionsänderung gegenüber 1.0.26: Oberfläche Einfach | Profi, Tafel-Import (`.alb3cb2`/JSON), Nachrichtenformat und Cipher-Kern unverändert.

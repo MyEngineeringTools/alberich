@@ -204,3 +204,47 @@ body:not([data-level='simple']) .simple-only {
   color: #fbbf24;
   margin-left: 4px;
 }
+
+/* ==== Markenstandard 1.2 (13.12.2026) – Angleichung an die Web-App ====
+   Referenz: docs/brand/MARKENSET.md, Befunde docs/brand/Mail-Bestand.md. Nur Darstellung. */
+:root {
+  --slate-500: #64748b;
+  --focus: #38bdf8;
+  --action-fill: #d97706;
+  --action-hover: #f59e0b;
+  --on-action: #111111;
+  --success: #4ade80;
+}
+.btn-primary {
+  background: var(--action-fill);
+  color: var(--on-action);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  filter: none;
+}
+textarea,
+select,
+input[type='text'],
+.btn-secondary,
+.btn-ghost {
+  border-color: var(--slate-500);
+}
+textarea:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible,
+.file-btn:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.toast,
+.file-name {
+  color: var(--success);
+}

@@ -1,0 +1,1 @@
+Neu: Ansicht „Einfach | Profi“. Einfach zeigt nur Status, Prüfwort, ein Textfeld und „Verschlüsseln/Entschlüsseln“; Profi ist die bisherige Oberfläche. Ein Knopf lädt jede Schlüsseltafel. Rechtsklick-Fehler jetzt im Klartext. Neues Logo, Darstellung wie die Web-App. Hinweis, wenn eine Nachricht schon einmal entschlüsselt wurde.

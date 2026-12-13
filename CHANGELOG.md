@@ -2,6 +2,25 @@
 
 This repository tracks the current product source; hosting and store deployments are separate. There is no separate GitHub 0.x line.
 
+## Browser 1.0.28 and Mail Companion 1.0.21 — 2026-12-13
+
+Both companions now handle a repeated message ID like Web Revision 70: the
+plaintext is returned together with a notice instead of an error. Their
+`modern-v3.js` is byte-identical with Web 70, and the timebook and modern
+paths (including hardened V3 sheets) pass a session replay list through. The
+list lives only in memory (epoch and message ID, no text, at most 512 entries).
+
+Appearance follows the brand standard 1.2: flat amber primary action with dark
+text, field and secondary-button outlines of at least 3:1 contrast, a uniform
+3 px keyboard focus ring, header controls of at least 24 × 24 px, and footers
+without the campaign hashtag. The Mail Companion import window keeps "Choose
+file" as the only filled action.
+
+Web gains a privacy page (`/datenschutz/`) and footer links to it and to the
+landing page. No change to the telegram format, stepping rule, MAC, HKDF or
+extension permissions; `modern-session.js` stays out of the Thunderbird XPI.
+Web stays at Revision 70, Android source at Revision 38.
+
 ## Web Revision 70, browser 1.0.27 and Mail Companion 1.0.20 — 2026-12-12
 
 Web source synchronized from the workbench at Revision 70. New generation

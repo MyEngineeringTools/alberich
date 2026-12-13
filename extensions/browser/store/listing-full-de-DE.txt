@@ -1,0 +1,20 @@
+Verschlüssele und entschlüssele Texte blitzschnell – direkt im Browser, ohne extra Tab.
+
+Alberich Companion ist die schlanke Ergänzung zur Web-App. Markiere Text, öffne die Seitenleiste oder nutze das Kontextmenü – und fertig. Tagesschlüssel als JSON, V3 gehärtet als .alb3cb2 (wie Web/Android). Alles bleibt lokal auf deinem Gerät.
+
+Einfach oder Profi: In der Ansicht Einfach siehst du nur, ob deine Schlüsseltafel bereit ist, das Prüfwort zum Vergleichen, ein Textfeld und zwei Knöpfe – „Verschlüsseln“ und „Entschlüsseln“. Kurier, Tagesauswahl und Details gibt es unter Profi.
+
+Kurier-Modus: Auf dem Online-Rechner nur Geheimtext (QR und Buchstaben). Ver- und Entschlüsseln bleibt auf dem Offline-Gerät – ein Inhalts-Scan sieht nur Buchstabensalat.
+
+Modern: Monatstafel im Format 3 (freie Endwalze, Kerben auf der Tafel). Telegramm ALBV mit Prüfgruppe am Ende (HMAC, kein zweiter Spruchschlüssel). Öffentliche Demo unter Profi → Hilfe – nicht für echte Nachrichten. Modern ist ein experimentelles Rotorprotokoll, kein AES-Ersatz.
+
+✅ Ansicht Einfach oder Profi – umschaltbar oben rechts
+✅ Nur Modern-Modus (Volltext, automatischer Spruchschlüssel, Tafel Format 3)
+✅ Kurier an/aus: Maschine oder reine Brücke
+✅ Klartext bleibt isoliert in der Extension – bei Kurier an berührt er dieses Fenster gar nicht
+✅ Kein Tracking, keine Werbung, komplett lokal
+✅ Perfekt für den Alltag und #ChatkontrolleAde
+
+Einfach. Schnell. Deins.
+
+Mehr unter alberich.pro

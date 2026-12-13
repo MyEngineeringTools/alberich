@@ -4,10 +4,6 @@
  * Modern-Modus: Engine aus Tagesschlüssel konfigurieren + Encrypt/Decrypt-Payloads.
  * DOM-frei, nutzbar aus Popup und Service Worker.
  */
-/**
- * Modern-Modus: Engine aus Tagesschlüssel konfigurieren + Encrypt/Decrypt-Payloads.
- * DOM-frei, nutzbar aus Popup und Service Worker.
- */
 
 import { CipherEngine } from './crypto/cipher-engine.js';
 import {
@@ -152,7 +148,12 @@ export async function encryptModern(config, plainText, messageKey) {
  * @param {DayMachineConfig} config
  * @param {string} cipherText
  */
-export async function decryptModern(config, cipherText) {
+/**
+ * @param {object} config
+ * @param {string} cipherText
+ * @param {{ replayCache?: import('./crypto/modern-v3.js').ReplayCache | null }} [opts]
+ */
+export async function decryptModern(config, cipherText, opts = {}) {
   if (!config?.keyCode) {
     return { ok: false, error: 'modern.noKey' };
   }
@@ -171,6 +172,7 @@ export async function decryptModern(config, cipherText) {
     groundKey: config.keyCode,
     cipherLetters: letters,
     dayConfig: v3DayAuthConfig(config),
+    replayCache: opts.replayCache || null,
   });
   if (!result.ok) return { ok: false, error: result.error };
   return {
@@ -180,6 +182,7 @@ export async function decryptModern(config, cipherText) {
     messageKey: result.messageKey,
     messageId: result.messageId,
     pruefgruppe: result.pruefgruppe,
+    replayed: result.replayed === true,
   };
 }
 

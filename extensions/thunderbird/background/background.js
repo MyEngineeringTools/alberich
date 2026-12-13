@@ -3,12 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Alberich Mail Companion – Background
  *
- * Badge am Compose-Button: gültiger Tagesschlüssel geladen oder nicht.
- * Keine Netzwerkzugriffe, keine Telemetrie.
- */
-/**
- * Alberich Mail Companion – Background
- *
  * Badge am Compose-Button: eigene, aktuelle Tafel geladen oder nicht.
  * Keine Netzwerkzugriffe, keine Telemetrie.
  */
@@ -156,7 +150,22 @@ api.windows?.onRemoved?.addListener((windowId) => {
   if (windowId === courierWindowId) courierWindowId = null;
 });
 
+/**
+ * Replay-Hinweis (wie Web 70): Schlüssel bereits entschlüsselter Nachrichten
+ * (Epoche | Message-ID, kein Text), nur im Speicher, solange Thunderbird läuft.
+ */
+let replayKeys = [];
+
 api.runtime.onMessage.addListener((msg) => {
+  if (msg?.type === 'replayKeysGet') {
+    return Promise.resolve({ keys: replayKeys.slice() });
+  }
+  if (msg?.type === 'replayKeysPut') {
+    if (Array.isArray(msg.keys)) {
+      replayKeys = msg.keys.filter((k) => typeof k === 'string' && k.length <= 64).slice(-512);
+    }
+    return Promise.resolve({ ok: true });
+  }
   if (msg?.type === 'openImport') {
     return openImportWindow().then(() => ({ ok: true }));
   }

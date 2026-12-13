@@ -1,0 +1,1 @@
+Texte lokal ver- und entschlüsseln. Ansicht Einfach oder Profi. Schlüsseltafel als Datei (.alb3cb2/JSON). Optional Kurier per QR.

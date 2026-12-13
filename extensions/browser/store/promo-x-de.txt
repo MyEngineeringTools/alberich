@@ -1,0 +1,3 @@
+Alberich Companion 1.0.26 für Chrome, Edge und Firefox: neu mit Ansicht „Einfach | Profi“. Einfach zeigt nur Status, Prüfwort, ein Textfeld und zwei Knöpfe. Gleiches Prüfwort wie im Web. Lokal, ohne Konto.
+
+https://alberich.pro

@@ -43,3 +43,13 @@ cd web && ./start.sh
 ```
 
 Sync direction if the workbench exists: workbench → this clone, never reverse.
+
+<!-- ALBERICH-BRAND-Public BEGIN -->
+## Brand standard
+
+Before changing appearance, wording or product images in `web/` or `extensions/`, read
+[docs/brand/MARKENSET.md](docs/brand/MARKENSET.md) (German). It is a synced copy of the
+workbench reference; change it only in the workbench and sync it here, never the reverse.
+The brand rules do not override the rules above. Name and mark stay outside the AGPL
+(`docs/BRANDING.md`).
+<!-- ALBERICH-BRAND-Public END -->

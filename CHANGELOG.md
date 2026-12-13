@@ -2,6 +2,15 @@
 
 This repository tracks the current product source; hosting and store deployments are separate. There is no separate GitHub 0.x line.
 
+## Android ledger Revision 39 — 2026-12-13
+
+The Android ledger moves to `1.0 (Revision 39)` / code 39 (`VERSIONS`, the
+web and browser copies, README and release notes). Android source stays
+outside this repository. Revision 39 changes only the Android interface:
+layout at large system font sizes, informal German address, contrast, and a
+demo-key notice in Pro. Cipher, telegram and file formats are unchanged; web,
+browser and Mail Companion versions are unchanged.
+
 ## Browser 1.0.28 and Mail Companion 1.0.21 — 2026-12-13
 
 Both companions now handle a repeated message ID like Web Revision 70: the

@@ -5,9 +5,9 @@
 | Plattform | Stand |
 |---|---|
 | **Web** | 1.0 (Revision 70) |
-| **Android** | 1.0 (Revision 38), `versionCode` 38 |
-| **Companion** | 1.0.27 |
-| **Thunderbird** | 1.0.20 |
+| **Android** | 1.0 (Revision 39), `versionCode` 39 |
+| **Companion** | 1.0.28 |
+| **Thunderbird** | 1.0.21 |
 
 What’s new kurz: [`whatsnew-de.txt`](whatsnew-de.txt)  
 Ausführlich: [`whatsnew-long-de.txt`](whatsnew-long-de.txt)  
